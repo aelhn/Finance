@@ -13,7 +13,8 @@
     "build": "tsc --noEmit && vite build",
     "icon": "electron electron/icon.cjs",
     "build:exe": "npm run build && electron-builder --win dir",
-    "install-app": "npm run build:exe && node scripts/install.cjs"
+    "install-app": "npm run build:exe && node scripts/install.cjs",
+    "check:datas": "vitest run scripts/datas.test.ts --silent=false --reporter=verbose"
   },
   "build": {
     "appId": "com.aelhn.finance",
@@ -34,6 +35,7 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "zod": "^4.6.7",
