@@ -1,0 +1,14 @@
+/* Base commune ; le reste de la DA (barre latérale, cartes, tableaux) arrive avec la coque. */
+:root {
+  --bg: #111418;
+  --text: #EDF1F6;
+  --accent: #6FA3D9;
+  font-family: 'Manrope Variable', sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--bg);
+}
+html, body, #root { margin: 0; height: 100%; overflow: hidden; }
+body { user-select: none; }
+input, textarea { user-select: text; }
+.app { height: 100%; }
