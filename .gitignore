@@ -1,0 +1,27 @@
+# Dépendances et builds
+node_modules/
+app/dist/
+app/release/
+*.tsbuildinfo
+*.log
+
+# Données et documents personnels : jamais dans le dépôt
+# (relevés, exports, données de l'appli, sauvegardes, pièces jointes, secrets)
+Datas/
+base_material/
+finance-data*.json
+backups/
+pieces/
+exports/
+*.csv
+*.CSV
+*.pdf
+*.xlsx
+.env*
+
+# Réglages locaux de Claude Code
+.claude/
+
+# Divers
+Thumbs.db
+.DS_Store

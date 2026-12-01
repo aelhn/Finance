@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finance · Investissement · Simulation</title>
+<link rel="stylesheet" href="_moteur/manrope.css">
+<script src="_moteur/react.production.min.js"></script>
+<script src="_moteur/react-dom.production.min.js"></script>
+<script defer src="_moteur/dc-hors-ligne.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#111418}a{color:#6FA3D9}a:hover{color:#A9C9EC}
+.fx *{box-sizing:border-box}.fx button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;color:#D3D9E1;font-size:15px;font-weight:500;text-decoration:none}.nav:hover{background:#171C22;color:#D3D9E1}.nav.on{background:#6FA3D9;color:#0B1420;font-weight:700}
+.pill{border:0;border-radius:999px;background:#1A1E24;font-weight:700;font-size:14px;height:44px;padding:0 18px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pill:hover{background:#222830}.pill.ac{background:#6FA3D9;color:#0B1420;font-weight:800}.pill.sm{height:36px;font-size:13px;background:#222830}
+.scroll{overflow-y:auto;flex:1;min-height:0;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acc{border:0;background:#1A1E24;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;text-align:left;min-width:0}.acc:hover{background:#1E232A}.acc.on{background:#1B2633;box-shadow:inset 0 0 0 1px #34506E}
+.chip{height:22px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.ln{display:grid;grid-template-columns:62px minmax(0,1fr) auto 150px;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:10px;border-top:1px solid #222830;font-size:13px}.ln:hover{background:#222830}
+.ct{font-size:16px;font-weight:800}
+.selw{position:relative;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap}.selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}.selw option{background:#1A1E24;color:#EDF1F6}.selw svg{width:14px;height:14px;color:#939CA8}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#C4CCD6}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.lnh{display:grid;grid-template-columns:36px minmax(0,1fr) auto 80px 32px;gap:10px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#939CA8;padding:0 4px}.lnr{display:grid;grid-template-columns:36px minmax(0,1fr) auto 80px 32px;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #222830;font-size:13px}.lnr small{font-size:11px}
+.mv{display:grid;grid-template-columns:48px 86px minmax(0,1fr) auto;align-items:center;gap:10px;height:42px;padding:0 8px;border-radius:10px;border-top:1px solid #222830;font-size:13px}.mv:hover{background:#222830}
+.sc{border:0;background:#20252C;border-radius:12px;min-height:42px;padding:6px 14px;display:flex;align-items:center;gap:10px;font-size:13px}.sc:hover{background:#262C35}
+.th{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#939CA8;padding:0 8px 8px}.td{padding:10px 8px;border-top:1px solid #222830;white-space:nowrap}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#939CA8}.in{height:40px;border-radius:10px;background:#222830;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;color:#EDF1F6;font-weight:600}.in input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:inherit;font:inherit;user-select:text}
+.dbox{border-radius:16px;background:#171C22;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.dbox span{font-size:12px;color:#AEB7C2}.dbox strong{font-size:15px}
+.info{width:16px;height:16px;border-radius:50%;background:#2A313B;color:#AEB7C2;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-style:normal;flex:0 0 auto}
+</style>
+</helmet>
+<div class="fx" style="display: flex; height: 100vh; min-height: 760px; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #EDF1F6; background: #111418; user-select: none">
+  <aside style="flex: 0 0 248px; background: #0A0C0F; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 20px; font-weight: 700"><div style="width: 34px; height: 34px; border-radius: 10px; background: #6FA3D9; color: #0B1420; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>Finance</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Navigation">
+      <a class="nav" href="Accueil.dc.html">Accueil</a><a class="nav" href="Main.dc.html">Opérations</a><a class="nav" href="Budget.dc.html">Budget</a><a class="nav" href="Recurrents.dc.html">Récurrents</a><a class="nav" href="Entreprise.dc.html">Entreprise</a><a class="nav on" href="Investissement.dc.html">Investissement</a><a class="nav" href="Capital.dc.html">Capital</a><a class="nav" href="Dettes.dc.html">Dettes et créances</a><a class="nav" href="Comptes.dc.html">Comptes</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div class="dbox"><span>Date du jour</span><strong>01/12/2026</strong></div><div class="dbox"><span>Heure</span><strong>18:30</strong></div>
+      <a class="nav" href="Parametres.dc.html">Paramètres</a>
+    </div>
+  </aside>
+
+  <main style="flex: 1 1 auto; min-width: 0; height: 100%; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <h1 style="margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Investissement</h1>
+      <div style="display: flex; align-items: center; gap: 4px; background: #1B2633; border-radius: 999px; padding: 4px; box-shadow: inset 0 0 0 1px #34506E">
+        <button aria-label="Placement précédent" onClick="{{prevPlan}}" style="border: 0; background: transparent; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #A9C9EC"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span style="font-size: 17px; font-weight: 800; min-width: 210px; text-align: center">{{planLabel}}</span>
+        <button aria-label="Placement suivant" onClick="{{nextPlan}}" style="border: 0; background: transparent; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #A9C9EC"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div style="display: flex; gap: 6px"><template data-sc="for" list="{{dots}}" as="d" hint-placeholder-count="3"><button onClick="{{d.pick}}" title="{{d.name}}" aria-label="{{d.name}}" style="border: 0; padding: 0; width: {{d.w}}px; height: 8px; border-radius: 999px; background: {{d.bg}}"></button></template></div>
+      <template data-sc="if" value="{{showLineSel}}" hint-placeholder-val="{{false}}">
+      <div style="display: flex; align-items: center; gap: 4px; background: #1A1E24; border-radius: 999px; padding: 4px; margin-left: 8px">
+        <button aria-label="Ligne précédente" onClick="{{prevLine}}" style="border: 0; background: transparent; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #C4CCD6"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span style="display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; min-width: 150px; justify-content: center"><i style="width: 10px; height: 10px; border-radius: 3px; background: {{lineCol}}"></i>{{lineLabel}}</span>
+        <button aria-label="Ligne suivante" onClick="{{nextLine}}" style="border: 0; background: transparent; width: 32px; height: 32px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #C4CCD6"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      </template>
+      <div style="flex: 1"></div>
+      <div style="display: flex; background: #1A1E24; border-radius: 999px; padding: 4px; gap: 3px">
+        <template data-sc="for" list="{{tabs}}" as="t" hint-placeholder-count="2"><button onClick="{{t.pick}}" style="border: 0; border-radius: 999px; font-size: 14px; font-weight: 800; height: 36px; padding: 0 20px; background: {{t.bg}}; color: {{t.ink}}">{{t.label}}</button></template>
+      </div>
+      <template data-sc="if" value="{{isPea}}" hint-placeholder-val="{{true}}"><button class="pill" onClick="{{openPrice}}">Ajuster le cours</button><button class="pill ac" onClick="{{openBuy}}">Nouvel achat</button></template>
+      <template data-sc="if" value="{{isPel}}" hint-placeholder-val="{{false}}"><button class="pill ac">Nouveau versement</button></template>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <template data-sc="for" list="{{cards}}" as="c" hint-placeholder-count="4">
+        <div style="background: {{c.bg}}; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; box-shadow: {{c.ring}}">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: {{c.labelInk}}">{{c.label}}</span><template data-sc="if" value="{{c.tip}}" hint-placeholder-val="{{false}}"><span class="info" title="{{c.tip}}" aria-label="{{c.tip}}">i</span></template></div>
+          <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0"><strong style="font-size: 28px; font-weight: 800; white-space: nowrap; letter-spacing: -0.02em; color: {{c.ink}}">{{c.value}}</strong><span class="ell" style="font-size: 13px; color: {{c.subInk}}">{{c.sub}}</span></div>
+        </div>
+      </template>
+    </div>
+
+    <template data-sc="if" value="{{isPf}}" hint-placeholder-val="{{true}}">
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <section style="flex: 1 1 auto; min-width: 0; background: #1A1E24; border-radius: 22px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+        <div style="display: flex; align-items: center; gap: 16px">
+          <span class="ct" style="flex: 1">Valeur du PEA</span>
+          <template data-sc="if" value="{{pf.multi}}" hint-placeholder-val="{{false}}"><div style="display: flex; background: #222830; border-radius: 999px; padding: 3px; gap: 2px"><template data-sc="for" list="{{pf.modes}}" as="r" hint-placeholder-count="2"><button onClick="{{r.pick}}" style="border: 0; border-radius: 999px; font-size: 12px; font-weight: 800; height: 28px; padding: 0 12px; background: {{r.bg}}; color: {{r.ink}}">{{r.label}}</button></template></div></template>
+          <template data-sc="for" list="{{pf.legend}}" as="l" hint-placeholder-count="2"><span class="lg"><i style="background: {{l.c}}; height: {{l.h}}px"></i>{{l.k}}</span></template>
+          <template data-sc="if" value="{{zoomed}}" hint-placeholder-val="{{false}}"><button class="pill sm" onClick="{{resetZoom}}">Tout afficher</button></template>
+        </div>
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px">
+          <div style="flex: 1; min-height: 0; display: flex; gap: 10px">
+            <div style="position: relative; width: 52px"><template data-sc="for" list="{{pf.ticks}}" as="t" hint-placeholder-count="5"><span style="position: absolute; right: 0; top: {{t.top}}%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: #6A7380">{{t.label}}</span></template></div>
+            <div onMouseMove="{{pfMove}}" onMouseLeave="{{pfLeave}}" onWheel="{{pfWheel}}" onDoubleClick="{{resetZoom}}" style="position: relative; flex: 1; min-width: 0; cursor: crosshair">
+              <template data-sc="for" list="{{pf.ticks}}" as="t" hint-placeholder-count="5"><div style="position: absolute; left: 0; right: 0; top: {{t.top}}%; border-top: 1px solid #262C35"></div></template>
+              <div style="position: absolute; left: 0; right: 0; top: {{pf.zero}}%; border-top: 1px solid #4A525E"></div>
+              <svg viewBox="0 0 1000 400" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-label="Évolution de la valeur du PEA"><path d="{{pf.area}}" fill="rgba(95,196,184,.14)"></path><path d="{{pf.e2}}" fill="none" stroke="#6FA3D9" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path><path d="{{pf.e4}}" fill="none" stroke="#E07070" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path><path d="{{pf.e1}}" fill="none" stroke="#5FC4B8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path><path d="{{pf.e3}}" fill="none" stroke="#F0A060" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path><path d="{{pf.inv}}" fill="none" stroke="#6A7380" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path><path d="{{pf.line}}" fill="none" stroke="{{pf.lineCol}}" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+              <template data-sc="if" value="{{pf.hov}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; top: 0; bottom: 0; left: {{pf.hx}}%; border-left: 1px solid #4A525E; pointer-events: none"></div>
+                <template data-sc="if" value="{{pf.showDot}}" hint-placeholder-val="{{true}}"><div style="position: absolute; top: {{pf.hy}}%; left: {{pf.hx}}%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: {{pf.lineCol}}; box-shadow: 0 0 0 3px #1A1E24; pointer-events: none"></div></template>
+                <div style="position: absolute; top: 8px; left: {{pf.tx}}%; transform: translateX({{pf.tShift}}); background: #0F1216; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.4)"><strong>{{pf.hDate}}</strong><template data-sc="if" value="{{pf.showVal}}" hint-placeholder-val="{{true}}"><span>{{pf.hLabel}} <b style="color: {{pf.lineCol}}">{{pf.hMain}}</b></span></template><template data-sc="for" list="{{pf.hRows}}" as="r" hint-placeholder-count="0"><span style="display: flex; justify-content: space-between; gap: 16px"><span style="color: {{r.ink}}">{{r.k}}</span>{{r.v}}</span></template><template data-sc="if" value="{{pf.showVal}}" hint-placeholder-val="{{true}}"><span style="color: #939CA8">Versé {{pf.hInv}}</span></template></div>
+              </template>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-left: 62px; font-size: 11px; font-weight: 700; color: #6A7380"><template data-sc="for" list="{{pf.xl}}" as="x" hint-placeholder-count="6"><span>{{x}}</span></template></div>
+        </div>
+      </section>
+
+      <aside style="flex: 0 0 470px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <template data-sc="if" value="{{showLines}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><span class="ct">Lignes détenues</span><span style="font-size: 12px; color: #939CA8">espèces {{cash}}</span></div>
+          <div class="lnh"><span></span><span>Titre</span><span style="text-align: right">Valeur</span><span style="text-align: right">Gain</span><span></span></div>
+          <template data-sc="for" list="{{lines}}" as="l" hint-placeholder-count="2">
+            <div class="lnr" onContextMenu="{{l.ctx}}">
+              <div style="width: 36px; height: 36px; border-radius: 10px; background: {{l.bg}}; color: {{l.col}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 11px">{{l.tk}}</div>
+              <div style="min-width: 0; display: flex; flex-direction: column; gap: 4px"><strong class="ell" title="{{l.name}}" style="font-size: 13px">{{l.name}}</strong><span class="ell" style="font-size: 12px; color: #939CA8">{{l.parts}} parts · {{l.pru}} → <b style="color: #EDF1F6">{{l.px}}</b></span><div style="height: 4px; border-radius: 999px; background: #262C35"><div style="height: 100%; width: {{l.w}}%; border-radius: 999px; background: {{l.col}}"></div></div></div>
+              <strong style="text-align: right; white-space: nowrap">{{l.val}}</strong>
+              <span style="text-align: right; color: {{l.gInk}}; white-space: nowrap">{{l.gain}}<br><small>{{l.gPct}}</small></span>
+              <button onClick="{{l.eye}}" title="{{l.eyeTip}}" aria-label="{{l.eyeTip}}" style="border: 0; width: 32px; height: 32px; border-radius: 10px; background: transparent; color: {{l.eyeInk}}; display: flex; align-items: center; justify-content: center"><template data-sc="if" value="{{l.shown}}" hint-placeholder-val="{{true}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></template><template data-sc="if" value="{{l.hidden}}" hint-placeholder-val="{{false}}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-2.6 3.4M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.8 0 3.4-.5 4.8-1.3"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></template></button>
+            </div>
+          </template>
+        </div>
+        </template>
+        <template data-sc="if" value="{{showInfo}}" hint-placeholder-val="{{true}}">
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
+          <span class="ct">{{info.title}}</span>
+          <div style="display: flex; align-items: center; gap: 12px">
+            <div style="width: 40px; height: 40px; border-radius: 12px; background: {{info.iconBg}}; color: {{info.iconInk}}; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 12px">{{info.icon}}</div>
+            <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><strong class="ell" style="font-size: 15px">{{info.name}}</strong><span style="font-size: 12px; color: #939CA8">{{info.sub}}</span></div>
+            <strong style="font-size: 18px">{{info.value}}</strong>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px">
+            <template data-sc="for" list="{{info.kv}}" as="p" hint-placeholder-count="4"><div style="background: #20252C; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 11px; font-weight: 700; color: #939CA8">{{p.k}}</span><strong style="font-size: 14px; color: {{p.ink}}">{{p.v}}</strong></div></template>
+          </div>
+        </div>
+        </template>
+        <template data-sc="if" value="{{isAll}}" hint-placeholder-val="{{false}}">
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <span class="ct">Répartition</span>
+          <div style="display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px"><template data-sc="for" list="{{split}}" as="p" hint-placeholder-count="2"><div style="width: {{p.pct}}%; background: {{p.col}}"></div></template></div>
+          <template data-sc="for" list="{{split}}" as="p" hint-placeholder-count="2">
+            <button class="sc" onClick="{{p.pick}}" style="height: 48px"><i style="width: 12px; height: 12px; border-radius: 4px; background: {{p.col}}"></i><span style="flex: 1; text-align: left; font-weight: 700">{{p.name}}</span><span style="color: #939CA8">{{p.pctLabel}}</span><strong style="min-width: 90px; text-align: right">{{p.value}}</strong><span style="min-width: 70px; text-align: right; color: #7FCB9A">{{p.gain}}</span></button>
+          </template>
+        </div>
+        </template>
+
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0">
+          <span class="ct">Mouvements</span>
+          <div class="scroll">
+            <template data-sc="for" list="{{moves}}" as="m" hint-placeholder-count="8">
+              <div class="mv" onContextMenu="{{m.ctx}}">
+                <span style="color: #939CA8">{{m.date}}</span>
+                <span class="chip" style="background: {{m.bg}}; color: {{m.ink}}; justify-self: start">{{m.kind}}</span>
+                <span class="ell" style="color: #C4CCD6">{{m.desc}}</span>
+                <strong style="text-align: right; color: {{m.amtInk}}">{{m.amount}}</strong>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <div title="{{taxTip}}" style="background: #1A1E24; border-radius: 22px; padding: 16px 20px; display: flex; align-items: center; gap: 14px">
+          <div style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #939CA8">{{taxLabel}}</span><span style="font-size: 12px; color: #939CA8">{{taxSub}}</span></div>
+          <strong style="font-size: 22px">{{netToday}}</strong>
+        </div>
+      </aside>
+    </div>
+    </template>
+
+    <template data-sc="if" value="{{isSim}}" hint-placeholder-val="{{false}}">
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+          <label style="display: flex; align-items: center; gap: 10px; background: #1A1E24; border-radius: 999px; height: 44px; padding: 0 8px 0 18px; font-size: 14px; font-weight: 700">Versement mensuel
+            <span style="display: inline-flex; align-items: center; background: #222830; border-radius: 999px; height: 32px; padding: 0 12px; gap: 4px"><input value="{{monthly}}" onChange="{{onMonthly}}" readonly="{{isAll}}" title="{{monthlyTip}}" inputmode="numeric" aria-label="Versement mensuel" style="width: 46px; border: 0; outline: none; background: transparent; color: #EDF1F6; font: inherit; font-weight: 800; text-align: right; user-select: text">€</span>
+          </label>
+          <template data-sc="if" value="{{notAll}}" hint-placeholder-val="{{true}}"><button class="pill sm" onClick="{{useGoal}}" style="background: {{goalBg}}; color: {{goalInk}}">Objectif : {{goalPace}}</button>
+          <button class="pill sm" onClick="{{useReal}}" style="background: {{realBg}}; color: {{realInk}}">Rythme actuel : {{realPace}}</button></template>
+          <div style="flex: 1"></div>
+          <div style="display: flex; background: #1A1E24; border-radius: 999px; padding: 4px; gap: 3px"><template data-sc="for" list="{{hz}}" as="h" hint-placeholder-count="3"><button onClick="{{h.pick}}" style="border: 0; border-radius: 999px; font-size: 13px; font-weight: 800; height: 36px; padding: 0 16px; background: {{h.bg}}; color: {{h.ink}}">{{h.label}}</button></template></div>
+          <div style="display: flex; background: #1A1E24; border-radius: 999px; padding: 4px; gap: 3px"><template data-sc="for" list="{{bn}}" as="h" hint-placeholder-count="2"><button onClick="{{h.pick}}" style="border: 0; border-radius: 999px; font-size: 13px; font-weight: 800; height: 36px; padding: 0 16px; background: {{h.bg}}; color: {{h.ink}}">{{h.label}}</button></template></div>
+        </div>
+        <template data-sc="for" list="{{simCharts}}" as="g" hint-placeholder-count="2">
+          <section style="flex: 1; min-height: 0; background: #1A1E24; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
+            <div style="display: flex; align-items: baseline; gap: 12px"><span class="ct">{{g.title}}</span><span style="font-size: 12px; color: #939CA8">{{g.sub}}</span></div>
+            <div style="flex: 1; min-height: 0; display: flex; gap: 10px">
+              <div style="position: relative; width: 60px"><template data-sc="for" list="{{g.ticks}}" as="t" hint-placeholder-count="5"><span style="position: absolute; right: 0; top: {{t.top}}%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: #6A7380">{{t.label}}</span></template></div>
+              <div onMouseMove="{{g.move}}" onMouseLeave="{{g.leave}}" style="position: relative; flex: 1; min-width: 0; cursor: crosshair">
+                <template data-sc="for" list="{{g.ticks}}" as="t" hint-placeholder-count="5"><div style="position: absolute; left: 0; right: 0; top: {{t.top}}%; border-top: 1px solid #262C35"></div></template>
+                <template data-sc="if" value="{{g.show5}}" hint-placeholder-val="{{false}}"><div style="position: absolute; top: 0; bottom: 0; left: {{g.x5}}%; border-left: 1px dashed #4A525E"></div><span style="position: absolute; top: 2px; left: {{g.x5}}%; margin-left: 6px; font-size: 11px; font-weight: 700; color: #939CA8">5 ans du PEA</span></template>
+                <svg viewBox="0 0 1000 400" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true">
+                  <path d="{{g.inv}}" fill="none" stroke="#6A7380" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path>
+                  <path d="{{g.p0}}" fill="none" stroke="{{g.c0}}" stroke-width="2.5" opacity="{{g.o0}}" vector-effect="non-scaling-stroke"></path>
+                  <path d="{{g.p1}}" fill="none" stroke="{{g.c1}}" stroke-width="2.5" opacity="{{g.o1}}" vector-effect="non-scaling-stroke"></path>
+                  <path d="{{g.p2}}" fill="none" stroke="{{g.c2}}" stroke-width="2.5" opacity="{{g.o2}}" vector-effect="non-scaling-stroke"></path>
+                  <path d="{{g.p3}}" fill="none" stroke="{{g.c3}}" stroke-width="2.5" opacity="{{g.o3}}" vector-effect="non-scaling-stroke"></path>
+                </svg>
+                <template data-sc="if" value="{{g.hov}}" hint-placeholder-val="{{false}}">
+                  <div style="position: absolute; top: 0; bottom: 0; left: {{g.hx}}%; border-left: 1px solid #4A525E; pointer-events: none"></div>
+                  <template data-sc="for" list="{{g.hDots}}" as="d" hint-placeholder-count="4"><div style="position: absolute; top: {{d.top}}%; left: {{g.hx}}%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: {{d.col}}; box-shadow: 0 0 0 3px #1A1E24; pointer-events: none"></div></template>
+                  <div style="position: absolute; top: 8px; left: {{g.hx}}%; transform: translateX({{g.tShift}}); background: #0F1216; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.4)"><strong>{{g.hDate}} · {{g.hMode}}</strong><template data-sc="for" list="{{g.hRows}}" as="r" hint-placeholder-count="4"><span style="display: flex; justify-content: space-between; gap: 16px"><span style="color: {{r.ink}}">{{r.k}}</span><b>{{r.v}}</b></span></template></div>
+                </template>
+              </div>
+            </div>
+            <div style="display: flex; justify-content: space-between; padding-left: 70px; font-size: 11px; font-weight: 700; color: #6A7380"><template data-sc="for" list="{{g.xl}}" as="x" hint-placeholder-count="5"><span>{{x}}</span></template></div>
+          </section>
+        </template>
+      </div>
+
+      <aside style="flex: 0 0 440px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+          <span class="ct">{{scenTitle}}</span>
+          <template data-sc="for" list="{{scen}}" as="s" hint-placeholder-count="4">
+            <button onClick="{{s.toggle}}" onContextMenu="{{s.ctx}}" class="sc" style="opacity: {{s.op}}" title="{{s.tip}}">
+              <i style="width: 14px; height: 14px; border-radius: 4px; background: {{s.col}}"></i>
+              <span style="flex: 1; min-width: 0; text-align: left; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">{{s.label}}</span><template data-sc="if" value="{{s.hasPeriod}}" hint-placeholder-val="{{false}}"><span class="ell" style="font-size: 11px; color: #939CA8">{{s.period}}</span></template></span>
+              <span style="color: #939CA8">{{s.rate}}</span>
+            </button>
+          </template>
+        </div>
+        <div style="background: #1A1E24; border-radius: 22px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0">
+          <div style="display: flex; align-items: baseline; justify-content: space-between"><span class="ct">En {{endLabel}}</span><span style="font-size: 12px; color: #939CA8">avec versements</span></div>
+          <div style="display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 0; font-size: 13px">
+            <span class="th"></span><span class="th" style="text-align: right">Valeur</span><span class="th" style="text-align: right">Gain</span><span class="th" style="text-align: right">Net</span>
+            <template data-sc="for" list="{{res}}" as="r" hint-placeholder-count="4">
+              <span class="td" style="display: flex; align-items: center; gap: 8px; font-weight: 700"><i style="width: 10px; height: 10px; border-radius: 3px; background: {{r.col}}"></i>{{r.label}}</span><span class="td" style="text-align: right; font-weight: 800">{{r.val}}</span><span class="td" style="text-align: right; color: #7FCB9A">{{r.gain}}</span><span class="td" style="text-align: right; font-weight: 800">{{r.net}}</span>
+            </template>
+          </div>
+          <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid #29303A; padding-top: 12px; font-size: 13px">
+            <span style="display: flex; justify-content: space-between"><span style="color: #939CA8">Total versé</span><b>{{totInv}}</b></span>
+            <span style="display: flex; justify-content: space-between"><span style="color: #939CA8">Impôt sur les gains</span><b>{{taxRate}}</b></span>
+          </div>
+        </div>
+      </aside>
+    </div>
+    </template>
+  </main>
+
+  <template data-sc="if" value="{{ixOpen}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeIx}}" onContextMenu="{{closeIx}}" style="position: fixed; inset: 0; z-index: 45"></div>
+    <div role="menu" aria-label="Choisir l'indice" style="position: fixed; left: {{ixX}}px; top: {{ixY}}px; z-index: 46; width: 300px; background: #20252C; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 16px 40px rgba(0,0,0,.5)">
+      <span style="padding: 8px 10px 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #939CA8">Indice de la tendance</span>
+      <template data-sc="for" list="{{ixItems}}" as="m" hint-placeholder-count="6"><button role="menuitem" onClick="{{m.pick}}" style="border: 0; height: 44px; border-radius: 9px; padding: 0 10px; display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700; background: {{m.bg}}; color: {{m.ink}}"><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px"><span>{{m.name}}</span><span style="font-size: 11px; font-weight: 600; color: #939CA8">{{m.since}}</span></span><span style="color: #939CA8">{{m.rate}}</span></button></template>
+    </div>
+  </template>
+  <template data-sc="if" value="{{buyOpen}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeAll}}" style="position: fixed; inset: 0; z-index: 40; background: rgba(5,7,10,.66); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
+      <div onClick="{{stop}}" role="dialog" aria-modal="true" aria-label="Nouvel achat" style="width: 520px; background: #1A1E24; border-radius: 24px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5)">
+        <strong style="font-size: 22px; font-weight: 800">Nouvel achat</strong>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+          <label class="fl">Date<span class="in">01/12/2026</span></label>
+          <label class="fl">Titre<span class="in">DCAM · Amundi PEA Monde</span></label>
+          <label class="fl">Nombre de parts<span class="in"><input value="{{bParts}}" onChange="{{onParts}}" inputmode="numeric" aria-label="Nombre de parts"></span></label>
+          <label class="fl">Cours<span class="in"><input value="{{bPrice}}" onChange="{{onBPrice}}" inputmode="decimal" aria-label="Cours">€</span></label>
+          <label class="fl">Frais<span class="in"><input value="{{bFees}}" onChange="{{onFees}}" inputmode="decimal" aria-label="Frais">€</span></label>
+          <label class="fl">Total<span class="in" style="font-weight: 800">{{bTotal}}</span></label>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; background: {{bBg}}; border-radius: 12px; padding: 12px 14px; font-size: 13px"><span style="color: #C4CCD6">Espèces du PEA : {{cash}}</span><b style="color: {{bInk}}">{{bLeft}}</b></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button class="pill" onClick="{{closeAll}}" style="background: #222830">Annuler</button><button class="pill ac" onClick="{{closeAll}}">Enregistrer</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template data-sc="if" value="{{priceOpen}}" hint-placeholder-val="{{false}}">
+    <div onClick="{{closeAll}}" style="position: fixed; inset: 0; z-index: 40; background: rgba(5,7,10,.66); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
+      <div onClick="{{stop}}" role="dialog" aria-modal="true" aria-label="Ajuster le cours" style="width: 440px; background: #1A1E24; border-radius: 24px; padding: 24px 26px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5)">
+        <strong style="font-size: 22px; font-weight: 800">Ajuster le cours</strong>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
+          <label class="fl">Cours DCAM<span class="in"><input value="{{pDraft}}" onChange="{{onPDraft}}" inputmode="decimal" aria-label="Cours">€</span></label>
+          <label class="fl">Date<span class="in">01/12/2026</span></label>
+        </div>
+        <span style="font-size: 13px; color: #939CA8">Cours automatique : 5,947 € à 9:02</span>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button class="pill" onClick="{{closeAll}}" style="background: #222830">Annuler</button><button class="pill ac" onClick="{{savePrice}}">Enregistrer</button></div>
+      </div>
+    </div>
+  </template>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { hide: {}, pfMode: 'val', multi: false, za: null, zb: null, plan: 'pea', tab: 'sim', range: 'all', hz: 5, net: false, ix: {}, ixMenu: null, monthly: { pea: 100, pel: 50, DCAM: 70, ESE: 30 }, line: 'all', off: {}, pfH: null, simH: null, buy: false, price: false, cours: 5.9473, pDraft: '5,947', bParts: '1', bPrice: '5,947', bFees: '0' };
+  }
+  eur(c, d) { d = d === undefined ? 2 : d; return (c < 0 ? '− ' : '') + Math.abs(c).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €'; }
+  pct(x) { return (x >= 0 ? '+' : '') + x.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %'; }
+  num(s) { const v = parseFloat(String(s).replace(/\s/g, '').replace(',', '.')); return isNaN(v) ? 0 : v; }
+  nice(mx) { const raw = mx / 4, p = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / p, st = (n <= 1 ? 1 : n <= 1.25 ? 1.25 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : 10) * p; return st * 4; }
+  path(vals, top) { const n = vals.length - 1; return vals.map((v, i) => (i ? 'L' : 'M') + (i * 1000 / n).toFixed(1) + ' ' + (400 - v / top * 400).toFixed(1)).join(''); }
+  ticks(top) { return [0, 1, 2, 3, 4].map((k) => ({ top: (100 - k * 25), label: (top * k / 4).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' €' })); }
+  hover(e, n) { const r = e.currentTarget.getBoundingClientRect(); return Math.max(0, Math.min(n, Math.round((e.clientX - r.left) / r.width * n))); }
+  renderVals() {
+    const st = this.state, set = (p) => this.setState(p), M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const sel = (k, cur) => ({ bg: k === cur ? '#6FA3D9' : 'transparent', ink: k === cur ? '#0B1420' : '#C4CCD6' });
+    const P = st.plan, isAll = P === 'all', isPea = P === 'pea', isPel = P === 'pel';
+    // ---------- historique : un point tous les 3 jours depuis le 01/07 ----------
+    const buys = [[17, 17, 5.712], [49, 17, 5.788], [77, 17, 5.705], [140, 18, 5.786]];
+    const anchors = [[0, 5.66], [31, 5.80], [62, 5.69], [92, 5.88], [123, 5.79], [153, st.cours]];
+    const px = (d) => { for (let k = 1; k < anchors.length; k++) if (d <= anchors[k][0]) { const [a, pa] = anchors[k - 1], [b, pb] = anchors[k], t = (d - a) / (b - a); return pa + (pb - pa) * t + (d < 153 ? Math.sin(d * 0.9) * 0.025 + Math.sin(d * 0.37) * 0.02 : 0); } return st.cours; };
+    const pelDep = [[62, 225], [92, 50], [123, 50], [153, 50]], pelRate = 0.0175;
+    const px2 = (d) => d >= 153 ? 31.85 : 31.2 + (d - 100) / 53 * 0.65 + Math.sin(d * 0.7) * 0.18;
+    const pea = (d) => { let inv = 0, q = 0, cost = 0; buys.forEach(([bd, n, p]) => { if (bd <= d) { inv += 100; q += n; cost += n * p; } }); const l1 = q * px(d); let l2 = 0, cash = inv - cost; if (st.multi && d >= 100) { inv += 100; l2 = 3 * px2(d); cash += 100 - 93.6; } return { inv, val: l1 + l2 + cash, l1, l2, cash, c1: cost, c2: st.multi && d >= 100 ? 93.6 : 0, r1: q ? (px(d) / (cost / q) - 1) * 100 : null, r2: st.multi && d >= 100 ? (px2(d) / 31.2 - 1) * 100 : null, rt: inv ? (l1 + l2 + cash - inv) / inv * 100 : null }; };
+    const pel = (d) => { let inv = 0, it = 0; pelDep.forEach(([bd, v]) => { if (bd <= d) { inv += v; it += v * pelRate * (d - bd) / 365; } }); return { inv, val: inv + it }; };
+    const day0 = new Date(2026, 6, 1), pts = [];
+    for (let d = 0; d <= 153; d += 3) { const a = pea(d), b = pel(d), r = isPea ? a : isPel ? b : { inv: a.inv + b.inv, val: a.val + b.val }; pts.push({ d, dt: new Date(day0.getTime() + d * 864e5), ...r }); }
+    const A = pea(153), B = pel(153), posV = 69 * st.cours, posV2 = st.multi ? 3 * 31.85 : 0, cash = st.multi ? 9.76 : 3.36;
+    const plans = { pea: { name: 'PEA Fortuneo', V: posV + posV2 + cash, inv: A.inv, col: '#5FC4B8', goal: 100, real: 80 }, pel: { name: 'PEL (exemple)', V: B.val, inv: B.inv, col: '#C9A0DC', goal: 50, real: 50 }, DCAM: { name: 'DCAM', V: posV, inv: 396.63, col: '#5FC4B8', goal: 70, real: 80 }, ESE: { name: 'ESE', V: posV2, inv: 93.6, col: '#F0A060', goal: 30, real: 20 } };
+    const multiSim = isPea && st.multi, simKey = multiSim && st.line !== 'all' ? st.line : null, LO = ['all', 'DCAM', 'ESE'];
+    const order = ['all', 'pea', 'pel'], names = { all: 'Tous les placements', pea: plans.pea.name, pel: plans.pel.name };
+    const cur = isAll ? { V: plans.pea.V + B.val, inv: A.inv + B.inv } : plans[P], gain = cur.V - cur.inv;
+    const d0 = isPel ? 60 : 0, za = st.za === null ? d0 : Math.max(d0, st.za), zb = st.zb === null ? 153 : st.zb, vis = pts.filter((q) => q.d >= za && q.d <= zb);
+    const topH = this.nice(Math.max(...vis.map((q) => Math.max(q.val, q.inv))) * 1.05), line = this.path(vis.map((q) => q.val), topH), n = vis.length - 1;
+    const hi = st.pfH === null ? null : Math.min(st.pfH, n), hq = hi === null ? null : vis[hi], hcol = isPel ? '#C9A0DC' : '#5FC4B8';
+    const X = (i) => (i * 1000 / n).toFixed(1), Y = (v) => (400 - v / topH * 400).toFixed(1), stk = isPea && st.multi;
+    const band = (lo, hi) => vis.map((q, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(hi(q))).join('') + vis.map((q, i) => 'L' + X(n - i) + ' ' + Y(lo(vis[n - i]))).join('') + 'Z';
+    const perf = false, defs = [['r1', 'DCAM', '#5FC4B8'], ['r2', 'ESE', '#E6C36E'], ['rt', 'Portefeuille', '#EDF1F6']];
+    const pv = vis.flatMap((q) => defs.map(([k]) => q[k]).filter((v) => v !== null)), pLo = Math.min(-1, Math.floor(Math.min(...pv))), pHi = Math.max(1, Math.ceil(Math.max(...pv))), pY = (v) => (400 - (v - pLo) / (pHi - pLo) * 400).toFixed(1);
+    const pPath = (k) => { let out = '', on = false; vis.forEach((q, i) => { if (q[k] === null) return; out += (on ? 'L' : 'M') + X(i) + ' ' + pY(q[k]); on = true; }); return out; };
+    const pct = (v) => (v >= 0 ? '+' : '') + v.toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %';
+    const gv = vis.map((q) => q.val - q.inv), gMin = Math.min(0, ...gv), gMax = Math.max(1, ...gv), gStep = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find((t) => Math.floor(gMin / t) * t + 4 * t >= gMax * 1.05) || 10000, gLo = Math.floor(gMin / gStep) * gStep, gHi = gLo + 4 * gStep, gY = (v) => (400 - (v - gLo) / (gHi - gLo) * 400).toFixed(1);
+    const E = [['l1', 'DCAM', '#5FC4B8', 'DCAM'], ['c1', 'DCAM versé', '#6FA3D9', 'DCAM'], ['l2', 'ESE', '#F0A060', 'ESE'], ['c2', 'ESE versé', '#E07070', 'ESE']].filter((e) => !st.hide[e[3]]), eTop = this.nice(Math.max(1, ...vis.flatMap((q) => E.map(([k]) => q[k]))) * 1.05);
+    const sPath = (k) => vis.map((q, i) => { const x = X(i), y = (400 - q[k] / eTop * 400).toFixed(1); return k[0] === 'c' ? (i ? 'H' + x + 'V' + y : 'M0 ' + y) : (i ? 'L' : 'M') + x + ' ' + y; }).join('');
+    const legend = stk ? [] : [['Valeur', '#5FC4B8', 3], ['Versé', '#6A7380', 2]], vPath = (k) => vis.map((q, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(q[k])).join('');
+    const pf = { multi: false, modes: [['val', 'Valeur'], ['perf', 'Performance']].map(([k, label]) => ({ label, ...sel(k, st.pfMode), pick: () => set({ pfMode: k, pfH: null }) })),
+      ticks: this.ticks(stk ? eTop : topH),
+      line: stk ? '' : line, area: stk ? '' : line + 'L1000 400L0 400Z', lineCol: stk ? '#7FCB9A' : '#5FC4B8', zero: -10, e1: stk && !st.hide.DCAM ? sPath('l1') : '', e2: stk && !st.hide.DCAM ? sPath('c1') : '', e3: stk && !st.hide.ESE ? sPath('l2') : '', e4: stk && !st.hide.ESE ? sPath('c2') : '',
+      q1: '', q2: '', q3: '', legend: legend.map(([k, c, h]) => ({ k, c, h })),
+      hRows: hq && stk ? E.map(([k, label, c]) => ({ k: label, v: this.eur(hq[k]), ink: c })) : [], hLabel: stk ? 'Total' : 'Valeur', hMain: hq ? this.eur(hq.val) : '', showDot: !stk, showVal: !perf,
+     inv: stk ? '' : vis.map((q, i) => { const x = (i * 1000 / n).toFixed(1), y = (400 - q.inv / topH * 400).toFixed(1); return i ? 'H' + x + 'V' + y : 'M0 ' + y; }).join(''),
+      xl: [0, 1, 2, 3, 4].map((k) => { const t = new Date(day0.getTime() + (za + (zb - za) * k / 4) * 864e5); return t.getDate() + ' ' + M[t.getMonth()]; }),
+      hov: hq !== null, hx: hi === null ? 0 : hi / n * 100, tx: hi === null ? 0 : hi / n * 100, tShift: hi !== null && hi / n > 0.7 ? 'calc(-100% - 12px)' : '12px', hy: hq ? 100 - hq.val / topH * 100 : 0,
+      hDate: hq ? hq.dt.getDate() + ' ' + M[hq.dt.getMonth()] + ' 2026' : '', hVal: hq ? this.eur(hq.val) : '', hInv: hq ? this.eur(hq.inv) : '' };
+    // ---------- cartes ----------
+    const card = (label, value, sub, o) => ({ label, value, sub, ink: '#EDF1F6', subInk: '#939CA8', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8', tip: '', ...(o || {}) });
+    const hero = { bg: '#1B2633', ring: 'inset 0 0 0 1px #34506E', labelInk: '#A9C9EC' }, gIn = { ink: gain >= 0 ? '#7FCB9A' : '#F0A08A', subInk: gain >= 0 ? '#7FCB9A' : '#F0A08A' };
+    const cards = isPea ? [card('Valeur du PEA', this.eur(cur.V), 'dont ' + this.eur(cash) + ' d’espèces', hero), card('Versé', this.eur(cur.inv), (st.multi ? 5 : 4) + ' versements depuis juillet'), card('Plus-value', (gain >= 0 ? '+ ' : '') + this.eur(gain), this.pct(gain / cur.inv * 100), gIn),
+        st.multi ? card('Lignes', '2 ETF', 'cours du 01/12 à 9:02') : card('Cours DCAM', st.cours.toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' €', st.cours === 5.9473 ? '+0,42 % · 01/12 à 9:02' : 'saisi à la main', { subInk: st.cours === 5.9473 ? '#7FCB9A' : '#E6C36E' })]
+      : isPel ? [card('Solde du PEL', this.eur(cur.V), 'intérêts acquis compris', hero), card('Versé', this.eur(cur.inv), 'depuis septembre'), card('Intérêts acquis', '+ ' + this.eur(gain), 'versés le 31/12', gIn), card('Taux', '1,75 %', 'brut, fixé à l’ouverture')]
+      : [card('Total placé', this.eur(cur.V), '2 placements', hero), card('Versé', this.eur(cur.inv), 'depuis juillet'), card('Gain', (gain >= 0 ? '+ ' : '') + this.eur(gain), this.pct(gain / cur.inv * 100), gIn), card('Versements visés', this.eur(150, 0) + ' / mois', 'PEA 100 € · PEL 50 €')];
+    // ---------- panneau droit ----------
+    const K = { 'Achat': ['#1F2B28', '#5FC4B8'], 'Versement': ['#1B2633', '#A9C9EC'], 'Ouverture': ['#2A2433', '#C9A0DC'] };
+    const mvPea = [...(st.multi ? [['09/10', 'Achat', '3 parts ESE à 31,20 €', -93.60], ['09/10', 'Versement', 'depuis le compte chèque', 100]] : []), ['18/11', 'Achat', '18 parts à 5,786 €', -104.15], ['18/11', 'Versement', 'depuis le compte chèque', 100], ['16/09', 'Achat', '17 parts à 5,705 €', -96.99], ['16/09', 'Versement', 'depuis le compte chèque', 100], ['19/08', 'Achat', '17 parts à 5,788 €', -98.40], ['19/08', 'Versement', 'depuis le compte chèque', 100], ['18/07', 'Achat', '17 parts à 5,712 €', -97.10], ['18/07', 'Versement', 'depuis le compte chèque', 100]].map((m) => [...m, 'PEA']);
+    const mvPel = [['01/12', 'Versement', 'versement automatique', 50], ['01/11', 'Versement', 'versement automatique', 50], ['01/10', 'Versement', 'versement automatique', 50], ['01/09', 'Ouverture', 'versement initial', 225]].map((m) => [...m, 'PEL']);
+    const key = (d) => d.split('/').reverse().join('');
+    const moves = (isPea ? [...mvPea].sort((a, b) => key(b[0]).localeCompare(key(a[0]))) : isPel ? mvPel : [...mvPea.filter((m) => m[1] !== 'Achat'), ...mvPel].sort((a, b) => key(b[0]).localeCompare(key(a[0]))))
+      .map(([date, kind, desc, v, pl]) => ({ date, kind, desc: isAll ? pl + ' · ' + desc : desc, amount: (v > 0 ? '+ ' : '') + this.eur(v), amtInk: v > 0 ? '#7FCB9A' : '#EDF1F6', bg: K[kind][0], ink: K[kind][1], ctx: (e) => e.preventDefault() }));
+    const info = isPel ? { title: 'Contrat', icon: 'PEL', iconBg: '#2A2433', iconInk: '#C9A0DC', name: 'Plan d’épargne logement', sub: 'Crédit Agricole · ouvert le 01/09/2026', value: this.eur(B.val),
+        kv: [{ k: 'Taux brut', v: '1,75 %', ink: '#EDF1F6' }, { k: 'Minimum', v: '45 € / mois', ink: '#EDF1F6' }, { k: 'Plafond', v: '61 200 €', ink: '#EDF1F6' }, { k: 'Fin des versements', v: '09/2036', ink: '#EDF1F6' }] }
+      : { title: 'Ligne détenue', icon: 'ETF', iconBg: '#1F2B28', iconInk: '#5FC4B8', name: 'Amundi PEA Monde (MSCI World)', sub: 'DCAM · FR001400U5Q4', value: this.eur(posV),
+        kv: [{ k: 'Parts', v: '69', ink: '#EDF1F6' }, { k: 'Prix moyen', v: '5,748 €', ink: '#EDF1F6' }, { k: 'Cours', v: st.cours.toLocaleString('fr-FR', { minimumFractionDigits: 3 }) + ' €', ink: '#EDF1F6' }, { k: 'Gain', v: (posV - 396.64 >= 0 ? '+ ' : '') + this.eur(posV - 396.64), ink: posV - 396.64 >= 0 ? '#7FCB9A' : '#F0A08A' }] };
+    const L = [['DCAM', 'Amundi PEA Monde (MSCI World)', 69, 5.748, st.cours, '#5FC4B8', '#1F2B28'], ['ESE', 'BNP Paribas Easy S&P 500', 3, 31.20, 31.85, '#F0A060', '#33261C']], lt = L.reduce((t, l) => t + l[2] * l[4], 0);
+    const lines = L.map(([tk, name, q, pru, p, col, bg]) => { const v = q * p, g = v - q * pru; return { tk, name, col, bg, w: v / lt * 100, parts: String(q), pru: pru.toLocaleString('fr-FR', { minimumFractionDigits: 3 }), px: p.toLocaleString('fr-FR', { minimumFractionDigits: 3 }), val: this.eur(v), gain: (g >= 0 ? '+ ' : '') + this.eur(g), gPct: this.pct(g / (q * pru) * 100), gInk: g >= 0 ? '#7FCB9A' : '#F0A08A', ctx: (e) => e.preventDefault(), shown: !st.hide[tk], hidden: !!st.hide[tk], eyeInk: st.hide[tk] ? '#4A525E' : '#C4CCD6', eyeTip: st.hide[tk] ? 'Afficher sur le graphe' : 'Masquer du graphe', eye: () => set({ hide: { ...st.hide, [tk]: !st.hide[tk] }, pfH: null }) }; });
+    const totV = plans.pea.V + B.val;
+    const split = ['pea', 'pel'].map((k) => ({ name: plans[k].name, col: plans[k].col, pct: plans[k].V / totV * 100, pctLabel: Math.round(plans[k].V / totV * 100) + ' %', value: this.eur(plans[k].V), gain: '+ ' + this.eur(plans[k].V - plans[k].inv), pick: () => set({ plan: k, pfH: null, simH: null }) }));
+    const taxPea = Math.max(0, plans.pea.V - A.inv) * 0.314, taxPel = Math.max(0, B.val - B.inv) * 0.314, tax = isPea ? taxPea : isPel ? taxPel : taxPea + taxPel;
+    // ---------- simulation ----------
+    const H = st.hz, months = H * 12, five = 51;
+    const IX = { msci: ['MSCI World', 0.098, '1970'], sp: ['S&P 500', 0.124, '1928'], ndx: ['Nasdaq-100', 0.178, '1985'], stoxx: ['Euro Stoxx 50', 0.074, '1991'], cac: ['CAC 40', 0.069, '1987'], em: ['MSCI Emerging Markets', 0.045, '1988'] };
+    const ixSlot = simKey || P, ixKey = st.ix[ixSlot] || (simKey === 'ESE' ? 'sp' : 'msci');
+    const SC = isPel ? [['ct', 'Taux du contrat', pelRate, '#C9A0DC']] : [['p3', 'Prudent', 0.03, '#A9C9EC'], ['p6', 'Médian', 0.06, '#6FA3D9'], ['p8', 'Optimiste', 0.08, '#5FC4B8'], ['tr', 'Tendance ' + IX[ixKey][0], IX[ixKey][1], '#E6C36E']];
+    const mon = isAll ? st.monthly.pea + st.monthly.pel : st.monthly[simKey || P], simCur = simKey ? plans[simKey] : cur;
+    const one = (k, rate, withC) => { const p = plans[k], r = k === 'pel' ? pelRate : rate, rm = Math.pow(1 + r, 1 / 12) - 1, C = withC ? st.monthly[k] : 0, out = []; let v = p.V;
+      for (let m = 0; m <= months; m++) { if (m) v = v * (1 + rm) + C; const inv = p.inv + C * m, g = v - inv, t = g > 0 ? g * (k !== 'pel' && m >= five ? 0.186 : 0.314) : 0; out.push({ v, inv, net: v - t }); } return out; };
+    const run = (rate, withC) => { const ks = isAll ? ['pea', 'pel'] : [simKey || P], parts = ks.map((k) => one(k, rate, withC)); return parts[0].map((_, m) => { const o = { v: 0, inv: 0, net: 0 }; parts.forEach((pp) => { o.v += pp[m].v; o.inv += pp[m].inv; o.net += pp[m].net; }); o.shown = st.net ? o.net : o.v; return o; }); };
+    const step = months <= 12 ? 1 : months <= 60 ? 2 : 6, idx = []; for (let m = 0; m <= months; m += step) idx.push(m); if (idx[idx.length - 1] !== months) idx.push(months);
+    const at = (m) => { const d = new Date(2026, 11 + m, 1); return M[d.getMonth()] + ' ' + d.getFullYear(); };
+    const xl = [0, 1, 2, 3, 4].map((k) => at(Math.round(k * months / 4)));
+    const mk = (withC, title, sub) => {
+      const series = SC.map(([, , r]) => run(r, withC)), on = SC.map(([id]) => !st.off[id]);
+      const mx = Math.max(...series.flatMap((s, k) => on[k] ? idx.map((m) => s[m].shown) : [0]), ...idx.map((m) => series[0][m].inv));
+      const top = this.nice(mx * 1.05), hm = st.simH === null ? null : idx[Math.min(st.simH, idx.length - 1)];
+      const g = { title, sub, ticks: this.ticks(top), inv: this.path(idx.map((m) => series[0][m].inv), top), xl, show5: !isPel && months > five, x5: five / months * 100,
+        hov: hm !== null, hx: hm === null ? 0 : hm / months * 100, tShift: hm !== null && hm / months > 0.65 ? 'calc(-100% - 12px)' : '12px', hDate: hm === null ? '' : at(hm), hMode: st.net ? 'net' : 'brut',
+        hRows: hm === null ? [] : [...SC.map(([, label, , col], k) => ({ k: label, v: this.eur(series[k][hm].shown), ink: col })).filter((r, k) => on[k]), { k: 'Versé', v: this.eur(series[0][hm].inv), ink: '#939CA8' }],
+        hDots: hm === null ? [] : SC.map(([, , , col], k) => ({ col, top: 100 - series[k][hm].shown / top * 100 })).filter((d, k) => on[k]),
+        move: (e) => set({ simH: this.hover(e, idx.length - 1) }), leave: () => set({ simH: null }) };
+      for (let k = 0; k < 4; k++) { const s = series[k]; g['p' + k] = s ? this.path(idx.map((m) => s[m].shown), top) : 'M0 400'; g['o' + k] = s && on[k] ? 1 : 0; g['c' + k] = SC[k] ? SC[k][3] : 'none'; }
+      return { g, series };
+    };
+    const G1 = mk(false, 'Sans nouveau versement', 'les ' + this.eur(simCur.V, 0) + ' actuels'), G2 = mk(true, 'Avec ' + this.eur(mon, 0) + ' par mois', '');
+    const res = SC.map(([id, label, , col], k) => ({ id, label, col, e: G2.series[k][months] })).filter((r) => !st.off[r.id]).map((r) => ({ label: r.label, col: r.col, val: this.eur(r.e.v, 0), gain: '+ ' + this.eur(r.e.v - r.e.inv, 0), net: this.eur(r.e.net, 0) }));
+    const scen = SC.map(([id, label, r, col]) => ({ label, col, period: '', hasPeriod: false, rate: (r * 100).toLocaleString('fr-FR', { maximumFractionDigits: 2 }) + ' % / an', op: st.off[id] ? 0.4 : 1, tip: id === 'tr' ? 'Clic droit pour changer d’indice' : '', ctx: (e) => { e.preventDefault(); if (id === 'tr') set({ ixMenu: { x: e.clientX, y: e.clientY } }); }, toggle: () => set({ off: { ...st.off, [id]: !st.off[id] } }) }));
+    const bTot = this.num(st.bParts) * this.num(st.bPrice) + this.num(st.bFees), left = cash - bTot;
+    const goPlan = (d) => set({ plan: order[(order.indexOf(P) + d + order.length) % order.length], pfH: null, simH: null });
+    const setMon = (v) => set({ monthly: { ...st.monthly, [simKey || P]: v } });
+    const pc = isAll ? null : plans[simKey || P], hl = (on) => ({ bg: on ? '#1B2633' : '#222830', ink: on ? '#A9C9EC' : '#EDF1F6' }), gH = hl(pc && mon === pc.goal), rH = hl(pc && mon === pc.real);
+    const goLine = (d) => set({ line: LO[(LO.indexOf(st.line) + d + LO.length) % LO.length], simH: null });
+    const ixItems = Object.entries(IX).map(([k, [name, r, since]]) => ({ name, since: 'données de ' + since + ' à nov. 2026', rate: (r * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' %', bg: k === ixKey ? '#1B2633' : 'transparent', ink: k === ixKey ? '#A9C9EC' : '#EDF1F6', pick: () => set({ ix: { ...st.ix, [ixSlot]: k }, ixMenu: null }) }));
+    return { ixOpen: !!st.ixMenu, ixX: st.ixMenu ? st.ixMenu.x : 0, ixY: st.ixMenu ? st.ixMenu.y : 0, ixItems, closeIx: () => set({ ixMenu: null }),
+      showLineSel: multiSim && st.tab === 'sim', lineLabel: simKey || 'Toutes les lignes', lineCol: simKey ? plans[simKey].col : '#6A7380', prevLine: () => goLine(-1), nextLine: () => goLine(1),
+      planLabel: names[P], prevPlan: () => goPlan(-1), nextPlan: () => goPlan(1),
+      dots: order.map((k) => ({ name: names[k], w: k === P ? 22 : 8, bg: k === P ? '#6FA3D9' : '#333B46', pick: () => set({ plan: k, pfH: null, simH: null }) })),
+      isPea, isPel, isAll, notAll: !isAll, info, split, lines, showLines: isPea && st.multi, showInfo: !isAll && !(isPea && st.multi),
+      tabs: [['pf', 'Portefeuille'], ['sim', 'Simulation']].map(([k, label]) => ({ label, ...sel(k, st.tab), pick: () => set({ tab: k }) })),
+      isPf: st.tab === 'pf', isSim: st.tab === 'sim', cards, pf, posVal: this.eur(posV), moves,
+      zoomed: za > d0 || zb < 153, resetZoom: () => set({ za: null, zb: null, pfH: null }),
+      pfWheel: (e) => { if (e.preventDefault) e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), c = za + (zb - za) * f, k = e.deltaY < 0 ? 0.75 : 1.33;
+        let span = Math.max(15, Math.min(153 - d0, (zb - za) * k)), a = c - span * f, b = a + span; if (a < d0) { a = d0; b = a + span; } if (b > 153) { b = 153; a = b - span; } set({ za: a, zb: b, pfH: null }); },
+      pfMove: (e) => set({ pfH: this.hover(e, n) }), pfLeave: () => set({ pfH: null }),
+      taxLabel: isPel ? 'Si je clôture aujourd’hui' : 'Si je retire aujourd’hui', netToday: this.eur(cur.V - tax), taxSub: isAll ? '31,4 % sur ' + this.eur(gain) + ' de gain' : isPel ? '31,4 % sur les intérêts' : 'avant 5 ans : 31,4 % sur ' + this.eur(gain) + ' de gain', taxTip: isPel ? '' : 'PEA : après le 12/03/2031, 18,6 % (prélèvements sociaux seuls)',
+      monthly: String(mon), monthlyTip: isAll ? 'Somme des versements de chaque placement' : '', onMonthly: (e) => { if (!isAll) setMon(Math.round(this.num(e.target.value))); },
+      goalPace: pc ? pc.goal + ' €/mois' : '', realPace: pc ? pc.real + ' €/mois' : '', useGoal: () => pc && setMon(pc.goal), useReal: () => pc && setMon(pc.real),
+      goalBg: gH.bg, goalInk: gH.ink, realBg: rH.bg, realInk: rH.ink,
+      hz: [[1, '1 an'], [5, '5 ans'], [15, '15 ans']].map(([k, label]) => ({ label, ...sel(k, st.hz), pick: () => set({ hz: k, simH: null }) })),
+      bn: [[false, 'Brut'], [true, 'Net d’impôt']].map(([k, label]) => ({ label, ...sel(k, st.net), pick: () => set({ net: k }) })),
+      simCharts: [G1.g, G2.g], scenTitle: isPel ? 'Rendement' : isAll ? 'Scénarios (PEA) · PEL au taux du contrat' : 'Scénarios', scen, res, endLabel: at(months), totInv: this.eur(simCur.inv + mon * months, 0),
+      taxRate: isPel ? '31,4 % sur les intérêts' : months >= five ? (isAll ? 'PEA 18,6 % · PEL 31,4 %' : '18,6 % (PEA de plus de 5 ans)') : '31,4 %',
+      buyOpen: st.buy, priceOpen: st.price, openBuy: () => set({ buy: true }), openPrice: () => set({ price: true, pDraft: st.cours.toLocaleString('fr-FR', { minimumFractionDigits: 3 }) }),
+      closeAll: () => set({ buy: false, price: false }), stop: (e) => e.stopPropagation(),
+      bParts: st.bParts, bPrice: st.bPrice, bFees: st.bFees, onParts: (e) => set({ bParts: e.target.value.replace(/[^0-9]/g, '') }), onBPrice: (e) => set({ bPrice: e.target.value.replace(/[^0-9,.]/g, '') }), onFees: (e) => set({ bFees: e.target.value.replace(/[^0-9,.]/g, '') }),
+      bTotal: this.eur(bTot), cash: this.eur(cash), bLeft: left >= 0 ? 'reste ' + this.eur(left) : 'manque ' + this.eur(-left), bInk: left >= 0 ? '#7FCB9A' : '#F0A08A', bBg: left >= 0 ? '#20252C' : '#2E211D',
+      pDraft: st.pDraft, onPDraft: (e) => set({ pDraft: e.target.value.replace(/[^0-9,.]/g, '') }), savePrice: () => set({ cours: this.num(st.pDraft) || st.cours, price: false }) };
+  }
+}
+</script>
+</body>
+</html>

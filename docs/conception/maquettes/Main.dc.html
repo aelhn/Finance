@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finance · Opérations</title>
+<link rel="stylesheet" href="_moteur/manrope.css">
+<script src="_moteur/react.production.min.js"></script>
+<script src="_moteur/react-dom.production.min.js"></script>
+<script defer src="_moteur/dc-hors-ligne.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#111418}a{color:#6FA3D9}a:hover{color:#A9C9EC}
+.fx *{box-sizing:border-box}.fx button{font:inherit;color:inherit;cursor:pointer}.fx input,.fx select,.fx textarea{font:inherit;color:inherit;user-select:text}
+.fx svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;color:#D3D9E1;font-size:15px;font-weight:500;text-decoration:none}.nav:hover{background:#171C22;color:#D3D9E1}.nav.on{background:#6FA3D9;color:#0B1420;font-weight:700}
+.seg button{border:0;border-radius:999px;font-size:13px;font-weight:800;height:34px;padding:0 16px;background:transparent;color:#C4CCD6}.seg button.on{background:#6FA3D9;color:#0B1420}
+.selw{position:relative;display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 14px 0 16px;border-radius:999px;background:#1A1E24;color:#C4CCD6;font-size:13px;font-weight:700;white-space:nowrap}.selw:hover{background:#222830}.selw.on{background:#1B2633;color:#A9C9EC;box-shadow:inset 0 0 0 1px #34506E}.selw.q{border-radius:12px;background:#222830;color:#EDF1F6;font-size:14px;font-weight:600;justify-content:space-between;min-width:0}
+.selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}.selw option{background:#1A1E24;color:#EDF1F6}.selw svg{width:16px;height:16px;color:#939CA8;flex:0 0 auto}
+.qin{height:42px;border:0;outline:none;border-radius:12px;background:#222830;padding:0 14px;font-size:14px;color:#EDF1F6;min-width:0;width:100%}.qin:focus{box-shadow:inset 0 0 0 1px #6FA3D9}
+.scroll{overflow-y:auto;flex:1;min-height:0;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.fx table{width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:14px}.fx .fit{width:1%;padding:0 14px}.fx .grow{width:100%;max-width:0}
+.fx th{position:sticky;top:0;z-index:2;background:#1A1E24;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#939CA8;padding:12px 8px;white-space:nowrap;cursor:pointer}.fx th:hover{color:#EDF1F6}
+.fx td{padding:0 8px;height:54px;border-top:1px solid #222830;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.fx tbody tr:hover td,.fx tbody tr.sel-row td{background:#222830}.fx tbody tr td:first-child{border-radius:12px 0 0 12px}.fx tbody tr td:last-child{border-radius:0 12px 12px 0}.fx tbody tr.planned td,.fx tbody tr.planned .amt{color:#6A7380}
+.fx tbody tr.gs td{border-top-color:#333B46}.fx tbody tr.in{animation:rowin .38s ease both}@keyframes rowin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sk{border-radius:8px;background:linear-gradient(90deg,#20252C 0%,#2A313A 50%,#20252C 100%);background-size:200% 100%;animation:sh 1.2s linear infinite}@keyframes sh{from{background-position:200% 0}to{background-position:-200% 0}}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.mi{border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap}.mi:hover{background:#29303A}
+.pill{border:0;border-radius:999px;background:#1A1E24;font-weight:700;font-size:14px;height:44px;padding:0 18px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pill:hover{background:#222830}.pill.ac{background:#6FA3D9;color:#0B1420;font-weight:800}
+.pt{border:0;border-radius:8px;height:28px;padding:0 10px;font-size:12px;font-weight:800;background:#1B2633;color:#A9C9EC;box-shadow:inset 0 0 0 1px #34506E}
+.lg{display:grid;grid-template-columns:12px minmax(0,1fr) auto 38px 1px 54px;align-items:center;gap:10px;height:34px;padding:0 10px;border:0;border-radius:10px;background:transparent;text-align:left;font-size:13px;transition:opacity .15s}.lg:hover,.lg.on{background:#222830}.sl{transition:opacity .15s;cursor:pointer}
+.up{display:grid;grid-template-columns:46px minmax(0,1fr) auto auto;align-items:center;gap:10px;height:40px;padding:0 10px;border-radius:10px;font-size:13px}.up:hover{background:#222830}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#939CA8}
+.dbox{border-radius:16px;background:#171C22;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.dbox span{font-size:12px;color:#AEB7C2}.dbox strong{font-size:15px}
+.info{width:16px;height:16px;border-radius:50%;background:#2A313B;color:#AEB7C2;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-style:normal;flex:0 0 auto}
+</style>
+</helmet>
+<div class="fx" style="display: flex; height: 100vh; min-height: 760px; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #EDF1F6; background: #111418; user-select: none" onClick="{{closeMenu}}">
+  <aside style="flex: 0 0 248px; background: #0A0C0F; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 20px; font-weight: 700"><div style="width: 34px; height: 34px; border-radius: 10px; background: #6FA3D9; color: #0B1420; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>Finance</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Navigation">
+      <a class="nav" href="Accueil.dc.html">Accueil</a><a class="nav on" href="#">Opérations</a><a class="nav" href="Budget.dc.html">Budget</a><a class="nav" href="Recurrents.dc.html">Récurrents</a><a class="nav" href="Entreprise.dc.html">Entreprise</a><a class="nav" href="Investissement.dc.html">Investissement</a><a class="nav" href="Capital.dc.html">Capital</a><a class="nav" href="Dettes.dc.html">Dettes et créances</a><a class="nav" href="Comptes.dc.html">Comptes</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div class="dbox"><span>Date du jour</span><strong>01/12/2026</strong></div><div class="dbox"><span>Heure</span><strong>18:30</strong></div>
+      <a class="nav" href="Parametres.dc.html">Paramètres</a>
+    </div>
+  </aside>
+
+  <main style="flex: 1 1 auto; min-width: 0; height: 100%; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <h1 style="margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Opérations</h1>
+      <div style="display: flex; align-items: center; gap: 4px; background: #1B2633; border-radius: 999px; padding: 4px; box-shadow: inset 0 0 0 1px #34506E">
+        <button aria-label="Mois précédent" onClick="{{prevMonth}}" style="border: 0; background: transparent; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #A9C9EC"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <span style="font-size: 17px; font-weight: 800; min-width: 160px; text-align: center">{{monthLabel}}</span>
+        <button aria-label="Mois suivant" onClick="{{nextMonth}}" style="border: 0; background: transparent; width: 36px; height: 36px; border-radius: 999px; display: flex; align-items: center; justify-content: center; color: #A9C9EC"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <span style="flex: 1"></span>
+      <label style="display: flex; align-items: center; gap: 10px; background: #1A1E24; border-radius: 999px; padding: 0 16px; height: 44px; width: 280px; color: #939CA8">
+        <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input aria-label="Rechercher" value="{{q}}" onChange="{{onSearch}}" placeholder="Rechercher" style="border: 0; background: transparent; outline: none; font-size: 14px; flex: 1; min-width: 0; color: #EDF1F6">
+      </label>
+      <button class="pill">Importer un relevé</button>
+      <button class="pill ac" onClick="{{onNew}}">Nouvelle opération</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <template data-sc="for" list="{{cards}}" as="c" hint-placeholder-count="4">
+        <div style="background: {{c.bg}}; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; box-shadow: {{c.ring}}">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: {{c.labelInk}}">{{c.label}}</span><template data-sc="if" value="{{c.tip}}" hint-placeholder-val="{{false}}"><span class="info" title="{{c.tip}}" aria-label="{{c.tip}}">i</span></template></div>
+          <template data-sc="if" value="{{loading}}" hint-placeholder-val="{{false}}"><div class="sk" style="height: 30px; width: 60%"></div></template>
+          <template data-sc="if" value="{{loaded}}" hint-placeholder-val="{{true}}"><strong style="font-size: 28px; font-weight: 800; white-space: nowrap; letter-spacing: -0.02em; height: 30px; line-height: 30px; color: {{c.ink}}">{{c.value}}</strong></template>
+        </div>
+      </template>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <section style="flex: 0 0 400px; background: #1A1E24; border-radius: 24px; padding: 20px 18px; display: flex; flex-direction: column; gap: 12px; min-height: 0">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 6px"><strong style="font-size: 16px">Dépenses par catégorie</strong></div>
+        <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly">
+        <div style="position: relative; width: 250px; height: 250px; align-self: center; flex: 0 0 auto" onMouseLeave="{{leave}}">
+          <svg viewBox="0 0 240 240" width="250" height="250" role="img" aria-label="Répartition des dépenses du mois par catégorie">
+            <circle cx="120" cy="120" r="95" fill="none" stroke="#20252C" stroke-width="42"></circle>
+            <template data-sc="for" list="{{slices}}" as="s" hint-placeholder-count="6"><path class="sl" d="{{s.d}}" fill="{{s.color}}" opacity="{{s.op}}" onMouseEnter="{{s.enter}}" onClick="{{s.pick}}"></path></template>
+          </svg>
+          <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; gap: 1px">
+            <span class="ell" style="font-size: 11px; font-weight: 700; color: #939CA8; max-width: 130px; text-align: center">{{center.label}}</span>
+            <strong style="font-size: 24px; font-weight: 800; letter-spacing: -0.02em">{{center.amount}}</strong>
+            <span style="font-size: 11px; font-weight: 700; color: #939CA8">{{center.pct}}</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 1px; flex: 0 0 auto; max-height: 210px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333B46 transparent" onMouseLeave="{{leave}}">
+          <template data-sc="for" list="{{legend}}" as="l" hint-placeholder-count="5">
+            <button class="{{l.cls}}" style="opacity: {{l.op}}" onMouseEnter="{{l.enter}}" onClick="{{l.pick}}">
+              <span style="width: 12px; height: 12px; border-radius: 4px; background: {{l.color}}"></span>
+              <span class="ell" style="color: #C4CCD6; font-weight: 600">{{l.name}}</span>
+              <strong style="font-weight: 800">{{l.amount}}</strong>
+              <span style="text-align: right; color: #939CA8; font-weight: 700">{{l.pct}}</span>
+              <span style="width: 1px; height: 16px; background: #333B46"></span>
+              <span title="{{l.deltaTitle}}" style="text-align: right; font-size: 12px; font-weight: 800; color: {{l.deltaInk}}">{{l.delta}}</span>
+            </button>
+          </template>
+        </div>
+        <template data-sc="if" value="{{hasUpcoming}}" hint-placeholder-val="{{true}}">
+          <div style="height: 1px; background: #29303A; margin: 0 6px; flex: 0 0 auto"></div>
+          <div style="display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 6px"><strong style="font-size: 16px">À venir ce mois-ci</strong><span style="font-size: 12px; color: #939CA8">{{upcomingTotal}}</span></div>
+          <div style="display: flex; flex-direction: column; gap: 1px; flex: 0 0 auto; max-height: 168px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #333B46 transparent">
+            <template data-sc="for" list="{{upcoming}}" as="u" hint-placeholder-count="3">
+              <div class="up">
+                <span style="font-size: 12px; font-weight: 700; color: #939CA8; text-align: center">{{u.dateLabel}}</span>
+                <span class="ell" title="{{u.label}}" style="font-weight: 700">{{u.label}}</span>
+                <strong style="font-weight: 800">{{u.amountLabel}}</strong>
+                <button class="pt" onClick="{{u.point}}">Confirmer</button>
+              </div>
+            </template>
+          </div>
+          </div>
+        </template>
+        </div>
+      </section>
+
+      <section style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
+          <div class="seg" style="display: flex; background: #1A1E24; border-radius: 999px; padding: 4px; gap: 3px">
+            <template data-sc="for" list="{{kinds}}" as="k" hint-placeholder-count="4"><button class="{{k.cls}}" onClick="{{k.pick}}">{{k.label}}</button></template>
+          </div>
+          <div class="{{accCls}}"><span>{{accountLabel}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <select aria-label="Compte" value="{{account}}" onChange="{{onAccount}}"><option value="">Tous les comptes</option><template data-sc="for" list="{{accountsList}}" as="o" hint-placeholder-count="5"><option>{{o}}</option></template></select></div>
+          <div class="{{voletCls}}"><span>{{voletLabel}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <select aria-label="Volet" value="{{volet}}" onChange="{{onVolet}}"><option value="">Tous les volets</option><option>Perso</option><option>Entreprise</option><option>Investissement</option></select></div>
+          <div class="{{catCls}}"><span>{{catLabel}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+            <select aria-label="Catégorie" value="{{catFilter}}" onChange="{{onCatFilter}}"><option value="">Toutes les catégories</option><template data-sc="for" list="{{catsList}}" as="o" hint-placeholder-count="6"><option>{{o}}</option></template></select></div>
+          <button onClick="{{resetFilters}}" style="border: 0; background: none; color: #939CA8; font-size: 13px; font-weight: 700; padding: 0 6px">Réinitialiser</button>
+        </div>
+
+        <div style="background: #1A1E24; border-radius: 24px; padding: 10px 14px 0; display: flex; flex-direction: column; min-height: 0; flex: 1">
+          
+
+          <div class="scroll">
+            <table>
+              <thead><tr>
+                <template data-sc="for" list="{{heads}}" as="h" hint-placeholder-count="6"><th class="{{h.cls}}" style="text-align: {{h.align}}" onClick="{{h.sort}}">{{h.label}}<span style="display: inline-block; width: 14px; color: #6FA3D9">{{h.arrow}}</span></th></template>
+              </tr></thead>
+              <template data-sc="if" value="{{loaded}}" hint-placeholder-val="{{true}}">
+                <tbody>
+                  <template data-sc="for" list="{{rows}}" as="r" hint-placeholder-count="10">
+                    <tr class="{{r.cls}}" style="animation-delay: {{r.delay}}" onClick="{{r.pick}}" onDoubleClick="{{r.open}}" onContextMenu="{{r.ctx}}">
+                      <template data-sc="if" value="{{r.first}}" hint-placeholder-val="{{true}}"><td class="fit" rowspan="{{r.span}}" style="text-align: center; color: #C4CCD6; font-size: 13px; font-weight: 700; border-top: 1px solid #333B46; background: transparent; border-radius: 0">{{r.dateLabel}}</td></template>
+                      <td class="fit amt" style="font-weight: 800; font-size: 14px; color: {{r.amtInk}}; border-radius: 0; padding-left: 6px" title="{{r.voletTitle}}"><div style="display: flex; align-items: center; gap: 10px"><span style="width: 4px; height: 26px; border-radius: 2px; flex: 0 0 auto; background: {{r.voletColor}}"></span><span style="flex: 1; text-align: right">{{r.amountLabel}}</span></div></td>
+                      <td class="grow">
+                        <div style="display: flex; align-items: center; gap: 10px; min-width: 0">
+                          <div style="width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: {{r.iconBg}}; color: {{r.iconInk}}; font-size: 15px; font-weight: 800">{{r.icon}}</div>
+                          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+                            <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+                              <span class="ell" title="{{r.hint}}" style="font-weight: 700">{{r.label}}</span>
+                              <template data-sc="for" list="{{r.badges}}" as="b" hint-placeholder-count="1"><span style="height: 22px; padding: 0 8px; border-radius: 7px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; white-space: nowrap; flex: 0 0 auto; background: #1B2633; color: #A9C9EC">{{b}}</span></template>
+                            </div>
+                            <template data-sc="if" value="{{r.hasNote}}" hint-placeholder-val="{{false}}"><span class="ell" title="{{r.note}}" style="font-size: 12px; color: #939CA8">{{r.note}}</span></template>
+                          </div>
+                        </div>
+                      </td>
+                      <td class="fit" style="text-align: center"><span style="height: 24px; padding: 0 10px; border-radius: 8px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; background: {{r.catBg}}; color: {{r.catInk}}"><span style="width: 6px; height: 6px; border-radius: 50%; flex: 0 0 auto; background: {{r.catDot}}"></span>{{r.cat}}</span></td>
+                      <td class="fit" style="text-align: center; color: #C4CCD6; font-size: 13px" title="{{r.account}}">{{r.accountShort}}</td>
+                      <template data-sc="if" value="{{r.showBal}}" hint-placeholder-val="{{true}}"><td class="fit" style="text-align: right; color: #939CA8; font-size: 14px; font-weight: 700">{{r.balLabel}}</td></template>
+                      <td class="fit" style="text-align: center; min-width: 84px"><template data-sc="if" value="{{r.planned}}" hint-placeholder-val="{{false}}"><button class="pt" onClick="{{r.point}}">Confirmer</button></template></td>
+                    </tr>
+                  </template>
+                </tbody>
+              </template>
+            </table>
+            <template data-sc="if" value="{{loading}}" hint-placeholder-val="{{false}}">
+              <div style="display: flex; flex-direction: column; gap: 14px; padding: 12px 8px">
+                <template data-sc="for" list="{{skel}}" as="s" hint-placeholder-count="8">
+                  <div style="display: grid; grid-template-columns: 60px 100px minmax(0, 1fr) 110px 120px 60px; gap: 14px; align-items: center; height: 40px">
+                    <div class="sk" style="height: 12px"></div><div class="sk" style="height: 30px; border-radius: 9px"></div><div class="sk" style="height: 14px; width: {{s}}"></div><div class="sk" style="height: 22px"></div><div class="sk" style="height: 12px"></div><div class="sk" style="height: 14px"></div>
+                  </div>
+                </template>
+              </div>
+            </template>
+            <template data-sc="if" value="{{empty}}" hint-placeholder-val="{{false}}"><div style="text-align: center; color: #939CA8; padding: 40px; font-size: 14px">Aucune opération</div></template>
+          </div>
+          <div style="display: flex; align-items: center; gap: 16px; padding: 14px 10px; border-top: 1px solid #222830; font-size: 13px; color: #939CA8">
+            <span><strong style="color: #EDF1F6">{{count}}</strong> opérations</span>
+            <span style="flex: 1"></span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 4px; height: 14px; border-radius: 2px; background: #B39DDB"></span>Entreprise</span>
+            <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 4px; height: 14px; border-radius: 2px; background: #5FC4B8"></span>Investissement</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template data-sc="if" value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <div role="menu" style="position: fixed; z-index: 30; left: {{menuX}}px; top: {{menuY}}px; background: #1A1E24; border: 1px solid #333B46; border-radius: 14px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.4); display: flex; flex-direction: column; min-width: 230px">
+      <button class="mi" onClick="{{mDetail}}">Détails et modification…</button>
+      <button class="mi" onClick="{{mDuplicate}}">Dupliquer</button>
+      <button class="mi" onClick="{{mDetail}}">Ajouter une note</button>
+      <button class="mi" onClick="{{mShare}}">Partager sur Tricount Couple (50 %)</button>
+      <button class="mi" onClick="{{mDetail}}">Rattacher à une dette…</button>
+      <div style="height: 1px; background: #29303A; margin: 4px 6px"></div>
+      <button class="mi" onClick="{{mDelete}}" style="color: #F0A08A">{{delLabel}}</button>
+    </div>
+  </template>
+
+  <template data-sc="if" value="{{detailOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; z-index: 40; background: rgba(5,7,10,.62); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center" onClick="{{stop}}">
+      <div role="dialog" aria-modal="true" aria-label="Détail de l'opération" style="width: 560px; background: #1A1E24; border-radius: 24px; padding: 26px 28px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.5)">
+        <div style="display: flex; align-items: center; justify-content: space-between"><strong style="font-size: 20px; font-weight: 800">{{d.title}}</strong><template data-sc="if" value="{{d.isNew}}" hint-placeholder-val="{{false}}"><div class="seg" style="display: flex; background: #222830; border-radius: 999px; padding: 4px; gap: 3px"><template data-sc="for" list="{{d.kinds}}" as="k" hint-placeholder-count="2"><button class="{{k.cls}}" onClick="{{k.pick}}">{{k.label}}</button></template></div></template><template data-sc="if" value="{{d.notNew}}" hint-placeholder-val="{{true}}"><span style="font-size: 12px; font-weight: 700; color: #939CA8">{{d.kindLabel}}</span></template></div>
+        <div style="display: flex; flex-direction: column; gap: 4px; border-radius: 12px; background: #20252C; padding: 10px 14px; font-size: 13px; color: #C4CCD6">
+          <span>{{d.origin}}</span>
+          <template data-sc="if" value="{{d.hasLink}}" hint-placeholder-val="{{false}}"><span style="color: #A9C9EC">{{d.link}}</span></template>
+        </div>
+        <div style="display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px">
+          <label class="fl">Montant<div style="position: relative"><input class="qin" inputmode="decimal" value="{{d.amount}}" onChange="{{d.onAmount}}" style="text-align: right; font-weight: 800; padding-right: 30px"><span style="position: absolute; right: 12px; top: 0; height: 42px; display: flex; align-items: center; color: #939CA8; font-weight: 800">€</span></div></label>
+          <label class="fl">Libellé<input class="qin" value="{{d.label}}" onChange="{{d.onLabel}}"></label>
+          <label class="fl">Date<input class="qin" type="date" value="{{d.date}}" onChange="{{d.onDate}}" onClick="{{openPicker}}" style="color-scheme: dark; text-align: center; cursor: pointer"></label>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+            <div class="fl">Catégorie<div class="selw q"><span class="ell">{{d.cat}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select aria-label="Catégorie" value="{{d.cat}}" onChange="{{d.onCat}}"><template data-sc="for" list="{{catsList}}" as="o" hint-placeholder-count="6"><option>{{o}}</option></template></select></div></div>
+            <div class="fl">Compte<div class="selw q"><span class="ell">{{d.acc}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select aria-label="Compte" value="{{d.acc}}" onChange="{{d.onAcc}}"><template data-sc="for" list="{{accountsList}}" as="o" hint-placeholder-count="5"><option>{{o}}</option></template></select></div></div>
+          </div>
+        </div>
+        <div class="fl">Volet
+          <div class="seg" style="display: flex; background: #222830; border-radius: 999px; padding: 4px; gap: 3px; align-self: flex-start">
+            <template data-sc="for" list="{{d.volets}}" as="v" hint-placeholder-count="3"><button class="{{v.cls}}" onClick="{{v.pick}}" style="display: inline-flex; align-items: center; gap: 8px"><span style="width: 8px; height: 8px; border-radius: 50%; background: {{v.color}}"></span>{{v.label}}</button></template>
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+          <div class="fl">Partage<div class="selw q"><span>{{d.share}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select aria-label="Partage" value="{{d.share}}" onChange="{{d.onShare}}"><option>Non partagée</option><option>Tricount Couple · 50 %</option><option>Tricount Couple · autre part</option><option>Tricount Vacances · 50 %</option><option>Montant précis…</option></select></div></div>
+          <div class="fl">Dette<div class="selw q"><span class="ell">{{d.debt}}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><select aria-label="Dette" value="{{d.debt}}" onChange="{{d.onDebt}}"><option>Aucune</option><option>Casque audio · 4 fois</option><option>Prêt d'un ami · 250 €</option></select></div></div>
+        </div>
+        <label class="fl">Note<textarea value="{{d.note}}" onChange="{{d.onNote}}" rows="2" style="border: 0; outline: none; border-radius: 12px; background: #222830; padding: 10px 14px; font-size: 14px; resize: none; text-transform: none; letter-spacing: 0; font-weight: 500; color: #EDF1F6"></textarea></label>
+        <div style="display: flex; gap: 10px; margin-top: 4px">
+          <button class="pill" onClick="{{d.remove}}" style="background: #222830; color: #F0A08A">Supprimer</button>
+          <span style="flex: 1"></span>
+          <button class="pill" onClick="{{d.cancel}}" style="background: #222830">Annuler</button>
+          <button class="pill ac" onClick="{{d.save}}">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+  </template>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = {
+      month: 10, loading: true, p: 0, q: '', kind: 'all', account: '', volet: '', catFilter: '', hover: null, selected: null, multi: [], menu: null, detail: null, draft: null,
+      sort: { key: 'date', dir: -1 },
+      qa: { amount: '', label: '', cat: 'Courses', acc: 'Carte CA', date: '2026-11-30' },
+      rows: [
+        { id: 1, date: '2026-11-30', label: 'Prélèvement carte (débit différé)', kind: 'transfer', from: 'Compte chèque', to: 'Carte CA', amount: 8088, volet: 'Perso' },
+        { id: 2, date: '2026-11-30', label: 'Assurance voiture', kind: 'expense', cat: 'Charges', account: 'Compte chèque', amount: -2494, volet: 'Perso', planned: true, badges: ['Récurrent'] },
+        { id: 3, date: '2026-11-29', label: 'Cinéma', kind: 'expense', cat: 'Plaisir', account: 'Carte CA', amount: -910, volet: 'Perso' },
+        { id: 4, date: '2026-11-28', label: 'Claude', kind: 'expense', cat: 'Abonnements', account: 'Carte CA', amount: -2160, volet: 'Perso', planned: true, badges: ['Récurrent'] },
+        { id: 5, date: '2026-11-28', label: 'Courses', kind: 'expense', cat: 'Courses', account: 'Carte CA', amount: -4620, part: -2310, volet: 'Perso', share: 'Tricount Couple · 50 %', badges: ['Partagée · ma part 23,10 €'] },
+        { id: 6, date: '2026-11-27', label: 'Patreon', kind: 'expense', cat: 'Abonnements', account: 'PayPal', amount: -600, volet: 'Perso' },
+        { id: 7, date: '2026-11-25', label: 'Transfert vers le compte', kind: 'transfer', from: 'PayPal', to: 'Compte chèque', amount: 23150, volet: 'Entreprise' },
+        { id: 8, date: '2026-11-25', label: 'Base Akatsuki', kind: 'income', cat: 'Vente STL', account: 'PayPal', amount: 23750, volet: 'Entreprise', badges: ['Déclarée'] },
+        { id: 9, date: '2026-11-20', label: 'Casque audio', kind: 'expense', cat: 'Plaisir', account: 'PayPal', amount: -2499, volet: 'Perso', debt: 'Casque audio · 4 fois', badges: ['Dette 2/4'] },
+        { id: 10, date: '2026-11-18', label: 'Chat GPT', kind: 'expense', cat: 'Abonnements', account: 'Carte CA', amount: -2033, volet: 'Perso' },
+        { id: 11, date: '2026-11-18', label: 'Versement PEA', kind: 'transfer', from: 'Compte chèque', to: 'PEA', amount: 10000, volet: 'Investissement', badges: ['Achat DCAM lié'] },
+        { id: 12, date: '2026-11-12', label: 'Courses appoint', kind: 'expense', cat: 'Courses', account: 'Carte CA', amount: -2335, volet: 'Perso' },
+        { id: 13, date: '2026-11-05', label: 'Loyer / électricité', kind: 'expense', cat: 'Charges', account: 'Compte chèque', amount: -54250, volet: 'Perso', badges: ['Récurrent'] },
+        { id: 14, date: '2026-11-05', label: 'Basic Fit', kind: 'expense', cat: 'Abonnements', account: 'Compte chèque', amount: -2499, volet: 'Perso', badges: ['Récurrent'] },
+        { id: 15, date: '2026-11-02', label: 'Urssaf · 3e trimestre 2026', kind: 'expense', cat: 'Urssaf', account: 'Compte chèque', amount: -6900, volet: 'Entreprise' },
+        { id: 16, date: '2026-10-30', label: 'Salaire', kind: 'income', cat: 'Salaire', account: 'Compte chèque', amount: 120000, volet: 'Perso', badges: ['Compte pour novembre'] }
+      ]
+    };
+    this.colors = { 'Charges': '#E0B07A', 'Abonnements': '#8FB0E8', 'Courses': '#7FB8A4', 'Plaisir': '#C9A0DC', 'Urssaf': '#E39A8C', 'Resto / Bar': '#E6C36E', 'Transport': '#9CCB86', 'Imprévu': '#D99AAE', 'Vente STL': '#6FA3D9', 'Salaire': '#6FA3D9', 'Virement': '#939CA8' };
+    this.voletColors = { 'Perso': 'transparent', 'Entreprise': '#B39DDB', 'Investissement': '#5FC4B8' };
+    this.cats = ['Courses', 'Plaisir', 'Resto / Bar', 'Transport', 'Abonnements', 'Charges', 'Imprévu', 'Urssaf', 'Vente STL', 'Salaire'];
+    this.accounts = ['Carte CA', 'Compte chèque', 'PayPal', 'Livret A', 'PEA'];
+    this.links = { 1: 'Débit différé : regroupe 9 achats carte de novembre', 5: 'Tricount : payé 46,20 €, ma part 23,10 € · 23,10 € à recevoir', 7: 'Depuis PayPal : vente Base Akatsuki moins Patreon', 8: 'Vente déclarée · facture à joindre', 9: 'Paiement en 4 fois : échéance 2/4 · reste 49,98 €', 11: 'Achat de 18 parts DCAM à 5,786 € · 3,36 € restent sur le PEA', 15: 'Période juillet – septembre 2026', 16: 'Compte pour novembre' };
+    this.imported = [1, 3, 6, 10, 12, 13, 14];
+    this.prev = { 'Charges': 56744, 'Abonnements': 5600, 'Courses': 4150, 'Plaisir': 4900 };
+    this.state.extra = [{ id: 101, date: '2026-11-30', label: 'Free mobile', kind: 'expense', cat: 'Abonnements', account: 'Compte chèque', amount: -1599, volet: 'Perso', badges: ['Récurrent'] }];
+  }
+  componentDidMount() { this.load(); }
+  componentWillUnmount() { clearTimeout(this.t); cancelAnimationFrame(this.raf); }
+  load() {
+    clearTimeout(this.t); cancelAnimationFrame(this.raf);
+    this.setState({ loading: true, p: 0 });
+    this.t = setTimeout(() => {
+      this.setState({ loading: false });
+      const t0 = performance.now();
+      const step = (now) => { const k = Math.min(1, (now - t0) / 700); this.setState({ p: 1 - Math.pow(1 - k, 3) }); if (k < 1) this.raf = requestAnimationFrame(step); };
+      this.raf = requestAnimationFrame(step);
+    }, 650);
+  }
+  fmt(c, sign) { const s = (Math.abs(c) / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; return sign ? (c < 0 ? '− ' : '+ ') + s : s; }
+  norm(s) { return (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  cleanAmount(v) { let s = String(v).replace(/\./g, ',').replace(/[^0-9,]/g, ''); const i = s.indexOf(','); if (i >= 0) s = s.slice(0, i + 1) + s.slice(i + 1).replace(/,/g, '').slice(0, 2); return s; }
+  arc(a0, a1) {
+    const R = 116, r = 74, c = 120, pt = (rad, a) => [c + rad * Math.sin(a), c - rad * Math.cos(a)];
+    if (a1 - a0 < 0.03) return '';
+    const big = a1 - a0 > Math.PI ? 1 : 0, s = a0 + 0.012, e = a1 - 0.012;
+    const [x0, y0] = pt(R, s), [x1, y1] = pt(R, e), [x2, y2] = pt(r, e), [x3, y3] = pt(r, s);
+    return 'M' + x0 + ' ' + y0 + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + x1 + ' ' + y1 + 'L' + x2 + ' ' + y2 + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + x3 + ' ' + y3 + 'Z';
+  }
+  toDraft(r) {
+    return { id: r.id, kind: r.kind, amount: (Math.abs(r.amount) / 100).toFixed(2).replace('.', ','), label: r.label, date: r.date, cat: r.cat || 'Virement', acc: r.account || r.from, volet: r.volet, share: r.share || 'Non partagée', debt: r.debt || 'Aucune', note: r.note || '' };
+  }
+  renderVals() {
+    const st = this.state, set = (p) => this.setState(p), nq = this.norm(st.q), P = st.p;
+    const mNames = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+    const dir = st.sort.dir, key = st.sort.key;
+    const val = (r) => key === 'date' ? r.date : key === 'label' ? this.norm(r.label) : key === 'cat' ? this.norm(r.kind === 'transfer' ? 'virement' : r.cat) : key === 'account' ? this.norm(r.account || r.from) : r.amount;
+    const visible = st.rows.filter((r) => {
+      if (st.kind !== 'all' && r.kind !== st.kind) return false;
+      if (st.volet && r.volet !== st.volet) return false;
+      if (st.catFilter && r.cat !== st.catFilter) return false;
+      if (st.account && r.account !== st.account && r.from !== st.account && r.to !== st.account) return false;
+      if (nq && !this.norm(r.label + ' ' + (r.cat || '') + ' ' + (r.note || '')).includes(nq)) return false;
+      return true;
+    }).sort((a, b) => { const x = val(a), y = val(b); return (x < y ? -1 : x > y ? 1 : b.id - a.id) * dir; });
+    const short = { 'Compte chèque': 'Chèque ···412', 'Carte CA': 'Carte ···907', 'PayPal': 'PayPal', 'Livret A': 'Livret A ···318', 'PEA': 'PEA ···055' };
+    const mm = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const rows = visible.map((r, i) => {
+      const tr = r.kind === 'transfer', cat = tr ? 'Virement' : r.cat, c = this.colors[cat] || '#939CA8', d = r.date.split('-');
+      return {
+        ...r, cat, catDot: c, catBg: c + '29', catInk: c, account: tr ? r.from + ' → ' + r.to : r.account,
+        accountShort: tr ? (short[r.from] || r.from).split(' ')[0] + ' → ' + (short[r.to] || r.to).split(' ')[0] : (short[r.account] || r.account),
+        voletColor: this.voletColors[r.volet], voletTitle: 'Volet ' + r.volet,
+        dateLabel: parseInt(d[2], 10) + ' ' + mm[parseInt(d[1], 10) - 1], badges: r.badges || [], hasNote: !!r.note,
+        icon: tr ? '⇄' : (r.kind === 'income' ? '+' : '−'),
+        iconBg: tr ? '#29303A' : (r.kind === 'income' ? '#1B2B22' : '#222830'), iconInk: r.kind === 'income' ? '#7FCB9A' : '#C4CCD6',
+        amountLabel: tr ? this.fmt(r.amount, false) : this.fmt(r.amount, true), amtInk: tr ? '#939CA8' : (r.amount > 0 ? '#7FCB9A' : '#EDF1F6'),
+        cls: ['in', st.multi.includes(r.id) || st.selected === r.id ? 'sel-row' : '', r.planned ? 'planned' : ''].join(' '), delay: Math.min(i, 12) * 35 + 'ms', planned: !!r.planned,
+        pick: (e) => { if (e && e.shiftKey && st.selected != null) { const a = visible.findIndex((x) => x.id === st.selected); const b = visible.findIndex((x) => x.id === r.id); if (a >= 0) { set({ multi: visible.slice(Math.min(a, b), Math.max(a, b) + 1).map((x) => x.id) }); return; } } set({ selected: r.id, multi: [r.id] }); },
+        open: () => set({ selected: r.id, detail: r.id, draft: this.toDraft(r) }),
+        ctx: (e) => { e.preventDefault(); e.stopPropagation(); const keep = st.multi.length > 1 && st.multi.includes(r.id); set({ selected: r.id, multi: keep ? st.multi : [r.id], menu: { id: r.id, x: e.clientX, y: e.clientY } }); },
+        point: (e) => { e.stopPropagation(); set({ rows: st.rows.map((x) => x.id === r.id ? { ...x, planned: false } : x) }); }
+      };
+    });
+    const opening = { 'Compte chèque': 70012, 'Carte CA': 0, 'PayPal': 600, 'Livret A': 85000, 'PEA': 21240 };
+    const run = { ...opening }, bal = {};
+    for (const r of [...st.rows].filter((r) => !r.planned).sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)) {
+      if (r.kind === 'transfer') { run[r.from] = (run[r.from] || 0) - r.amount; run[r.to] = (run[r.to] || 0) + r.amount; bal[r.id] = run[r.from]; }
+      else { run[r.account] = (run[r.account] || 0) + r.amount; bal[r.id] = run[r.account]; }
+    }
+    rows.forEach((r) => {
+      r.showBal = true; r.balLabel = bal[r.id] === undefined ? '' : this.fmt(bal[r.id], false);
+      const l = this.links[r.id];
+      r.hint = [r.label, l, r.note].filter(Boolean).join(' — ');
+    });
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i];
+      if (key === 'date' && i > 0 && rows[i - 1].date === r.date) { r.first = false; continue; }
+      let n = 1; if (key === 'date') while (i + n < rows.length && rows[i + n].date === r.date) n++;
+      r.first = true; r.span = n; r.cls = r.cls + ' gs';
+    }
+    const done = st.rows.filter((r) => !r.planned);
+    const inc = done.filter((r) => r.kind === 'income').reduce((a, r) => a + r.amount, 0);
+    const exp = done.filter((r) => r.kind === 'expense').reduce((a, r) => a + (r.part ?? r.amount), 0);
+    const plan = st.rows.filter((r) => r.planned).reduce((a, r) => a + r.amount, 0) + st.extra.reduce((a, r) => a + r.amount, 0);
+    const an = (v) => Math.round(v * P);
+    const cards = [
+      { label: 'Revenus', value: this.fmt(an(inc), true), ink: '#7FCB9A', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' },
+      { label: 'Dépenses', value: this.fmt(an(exp), true), ink: '#EDF1F6', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' },
+      { label: 'Épargne du mois', value: this.fmt(an(inc + exp), true), ink: '#EDF1F6', bg: '#1B2633', ring: 'inset 0 0 0 1px #34506E', labelInk: '#A9C9EC' },
+      { label: 'À confirmer', value: this.fmt(an(plan), true), ink: '#C4CCD6', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' }
+    ];
+    const tot = {};
+    for (const r of done) if (r.kind === 'expense') tot[r.cat] = (tot[r.cat] || 0) - (r.part ?? r.amount);
+    const cats = Object.entries(tot).sort((a, b) => b[1] - a[1]);
+    const total = cats.reduce((a, [, v]) => a + v, 0) || 1;
+    const focus = st.hover || st.catFilter || null;
+    let a = 0;
+    const slices = [], legend = [];
+    for (const [name, v] of cats) {
+      const a1 = a + (v / total) * Math.PI * 2 * P, color = this.colors[name] || '#939CA8', dim = focus && focus !== name;
+      const enter = () => set({ hover: name }), pick = (e) => { e.stopPropagation(); set({ catFilter: st.catFilter === name ? '' : name }); };
+      slices.push({ d: st.loading ? '' : this.arc(a, a1), color, op: dim ? 0.18 : 1, enter, pick });
+      const pv = this.prev[name], dl = pv ? Math.round(((v - pv) / pv) * 100) : null;
+      legend.push({ name, color, amount: this.fmt(an(v), false), pct: Math.round((v / total) * 100) + ' %', op: dim ? 0.35 : 1, cls: 'lg' + (st.catFilter === name ? ' on' : ''), enter, pick,
+        delta: dl === null ? '' : dl === 0 ? '= 0 %' : (dl > 0 ? '↑ ' : '↓ ') + Math.abs(dl) + ' %', deltaInk: dl === null || dl === 0 ? '#939CA8' : dl > 0 ? '#F0A08A' : '#7FCB9A',
+        deltaTitle: dl === null ? 'Pas de dépense en octobre' : dl === 0 ? 'Stable par rapport à octobre' : (dl > 0 ? 'Hausse' : 'Baisse') + ' de ' + Math.abs(dl) + ' % par rapport à octobre (' + this.fmt(pv, false) + ')' });
+      a = a1;
+    }
+    const fv = focus ? tot[focus] || 0 : total;
+    const center = focus ? { label: focus, amount: this.fmt(fv, false), pct: Math.round((fv / total) * 100) + ' % du mois' } : { label: 'Total dépensé', amount: this.fmt(an(total), false), pct: cats.length + ' catégories' };
+    const heads = [['date', 'Date', 'center'], ['amount', 'Montant', 'right'], ['label', 'Libellé', 'left'], ['cat', 'Catégorie', 'center'], ['account', 'Compte', 'center'], ['', 'Solde après', 'right'], ['', '', 'center']].map(([k, label, align]) => ({
+      label, align, cls: k === 'label' ? 'grow' : 'fit', arrow: k && key === k ? (dir < 0 ? '↓' : '↑') : '',
+      sort: () => { if (!k) return; set({ sort: { key: k, dir: key === k ? -dir : (k === 'date' || k === 'amount' ? -1 : 1) } }); }
+    }));
+    const mmU = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    const upRows = [...st.rows.filter((r) => r.planned), ...st.extra].sort((a, b) => a.date.localeCompare(b.date));
+    const upcoming = upRows.map((r) => { const d = r.date.split('-'); return { label: r.label, dateLabel: parseInt(d[2], 10) + ' ' + mmU[parseInt(d[1], 10) - 1], amountLabel: this.fmt(r.amount, true),
+      point: (e) => { e.stopPropagation(); if (r.planned) set({ rows: st.rows.map((x) => x.id === r.id ? { ...x, planned: false } : x) }); else set({ extra: st.extra.filter((x) => x.id !== r.id), rows: [{ ...r }, ...st.rows] }); } }; });
+    const upTotal = upRows.reduce((a2, r) => a2 + r.amount, 0);
+    const thisMonth = st.rows.filter((r) => r.date.startsWith('2026-11')).map((r) => r.label);
+    const typed = st.qa.label, ntyped = this.norm(typed);
+    const sugg = ntyped ? thisMonth.find((l) => this.norm(l).startsWith(ntyped) && l.length > typed.length) : null;
+    const ghost = sugg ? sugg.slice(typed.length) : '';
+    const qaSet = (k) => (e) => set({ qa: { ...st.qa, [k]: e.target.value } });
+    const menuRow = st.menu && st.rows.find((x) => x.id === st.menu.id);
+    const dr = st.draft;
+    const dSet = (k) => (e) => set({ draft: { ...dr, [k]: k === 'amount' ? this.cleanAmount(e.target.value) : e.target.value } });
+    const close = () => set({ detail: null, draft: null });
+    return {
+      loading: st.loading, loaded: !st.loading, skel: ['62%', '48%', '70%', '40%', '55%', '66%', '45%', '58%'],
+      monthLabel: mNames[st.month] + ' 2026',
+      prevMonth: () => { set({ month: (st.month + 11) % 12 }); this.load(); }, nextMonth: () => { set({ month: (st.month + 1) % 12 }); this.load(); },
+      q: st.q, account: st.account, volet: st.volet, catFilter: st.catFilter,
+      accountsList: this.accounts, catsList: this.cats,
+      accountLabel: st.account || 'Tous les comptes', voletLabel: st.volet || 'Tous les volets', catLabel: st.catFilter || 'Toutes les catégories',
+      accCls: 'selw' + (st.account ? ' on' : ''), voletCls: 'selw' + (st.volet ? ' on' : ''), catCls: 'selw' + (st.catFilter ? ' on' : ''),
+      onSearch: (e) => set({ q: e.target.value }), onAccount: (e) => set({ account: e.target.value }), onVolet: (e) => set({ volet: e.target.value }), onCatFilter: (e) => set({ catFilter: e.target.value }),
+      resetFilters: () => set({ q: '', kind: 'all', account: '', volet: '', catFilter: '' }),
+      kinds: [['all', 'Tout'], ['expense', 'Dépenses'], ['income', 'Revenus'], ['transfer', 'Virements']].map(([k, label]) => ({ label, cls: st.kind === k ? 'on' : '', pick: () => set({ kind: k }) })),
+      stop: (e) => e.stopPropagation(), leave: () => set({ hover: null }),
+      openPicker: (e) => { try { e.currentTarget.showPicker && e.currentTarget.showPicker(); } catch (_) {} },
+      upcoming, hasUpcoming: upcoming.length > 0, upcomingTotal: upcoming.length + ' prélèvement' + (upcoming.length > 1 ? 's' : '') + ' · ' + this.fmt(upTotal, true),
+      cards, slices, legend, center, heads, rows, empty: !st.loading && rows.length === 0, count: rows.length, ghost,
+      qa: {
+        ...st.qa, onLabel: qaSet('label'), onCat: qaSet('cat'), onAcc: qaSet('acc'), onDate: qaSet('date'),
+        onAmount: (e) => set({ qa: { ...st.qa, amount: this.cleanAmount(e.target.value) } }),
+        onLabelKey: (e) => { if (e.key === 'Tab' && sugg) { e.preventDefault(); set({ qa: { ...st.qa, label: sugg } }); } }
+      },
+      onQuickAdd: (e) => {
+        e.preventDefault();
+        const n = parseFloat(st.qa.amount.replace(',', '.'));
+        if (isNaN(n) || !st.qa.label.trim()) return;
+        const row = { id: Date.now(), date: st.qa.date, label: st.qa.label.trim(), kind: 'expense', cat: st.qa.cat, account: st.qa.acc, amount: -Math.round(n * 100), volet: 'Perso' };
+        set({ rows: [row, ...st.rows], qa: { ...st.qa, amount: '', label: '' }, selected: row.id });
+      },
+      menuOpen: !!st.menu, menuX: st.menu ? st.menu.x : 0, menuY: st.menu ? st.menu.y : 0,
+      closeMenu: () => { if (st.menu) set({ menu: null }); },
+      mDetail: (e) => { e.stopPropagation(); if (menuRow) set({ menu: null, detail: menuRow.id, draft: this.toDraft(menuRow) }); },
+      onNew: () => set({ detail: 'new', draft: { kind: 'expense', amount: '', label: '', date: '2026-11-30', cat: 'Courses', acc: 'Carte CA', volet: 'Perso', share: 'Non partagée', debt: 'Aucune', note: '' } }),
+      mDuplicate: (e) => { e.stopPropagation(); if (menuRow) set({ menu: null, detail: 'new', draft: { ...this.toDraft(menuRow), kind: menuRow.kind === 'transfer' ? 'expense' : menuRow.kind, date: '2026-11-30' } }); },
+      mShare: (e) => { e.stopPropagation(); if (!menuRow) return; set({ menu: null, rows: st.rows.map((x) => x.id !== menuRow.id || x.kind !== 'expense' || x.share ? x : { ...x, share: 'Tricount Couple · 50 %', part: Math.round(x.amount / 2), badges: [...(x.badges || []), 'Partagée · ma part ' + this.fmt(Math.round(x.amount / 2), false)] }) }); },
+      delLabel: st.multi.length > 1 ? 'Supprimer les ' + st.multi.length + ' lignes' : 'Supprimer',
+      mDelete: (e) => { e.stopPropagation(); if (!menuRow) return; const ids = st.multi.length > 1 ? st.multi : [menuRow.id]; set({ menu: null, multi: [], rows: st.rows.filter((x) => !ids.includes(x.id)) }); },
+      detailOpen: !!dr,
+      d: dr ? {
+        ...dr, isNew: st.detail === 'new', notNew: st.detail !== 'new', title: st.detail === 'new' ? 'Nouvelle opération' : 'Opération',
+        kinds: [['expense', 'Dépense'], ['income', 'Revenu']].map(([k, l]) => ({ label: l, cls: dr.kind === k ? 'on' : '', pick: () => set({ draft: { ...dr, kind: k } }) })),
+        origin: st.detail === 'new' ? 'Nouvelle saisie' : this.imported.includes(dr.id) ? 'Importé · relevé Crédit Agricole du 30/11/2026' : 'Saisi à la main · 28/11/2026', link: this.links[dr.id] || '', hasLink: !!this.links[dr.id], kindLabel: dr.kind === 'transfer' ? 'Virement' : dr.kind === 'income' ? 'Revenu' : 'Dépense',
+        onAmount: dSet('amount'), onLabel: dSet('label'), onDate: dSet('date'), onCat: dSet('cat'), onAcc: dSet('acc'), onShare: dSet('share'), onDebt: dSet('debt'), onNote: dSet('note'),
+        volets: ['Perso', 'Entreprise', 'Investissement'].map((v) => ({ label: v, color: v === 'Perso' ? '#939CA8' : this.voletColors[v], cls: dr.volet === v ? 'on' : '', pick: () => set({ draft: { ...dr, volet: v } }) })),
+        cancel: close,
+        remove: () => set({ detail: null, draft: null, rows: st.rows.filter((x) => x.id !== st.detail) }),
+        save: () => {
+          const n = parseFloat(String(dr.amount).replace(',', '.'));
+          if (st.detail === 'new') { if (isNaN(n) || !dr.label.trim()) return; const row = { id: Date.now(), date: dr.date, label: dr.label.trim(), kind: dr.kind, cat: dr.cat, account: dr.acc, amount: (dr.kind === 'income' ? 1 : -1) * Math.round(n * 100), volet: dr.volet, note: dr.note }; set({ detail: null, draft: null, rows: [row, ...st.rows], selected: row.id }); return; }
+          set({ detail: null, draft: null, rows: st.rows.map((x) => x.id !== st.detail ? x : { ...x, label: dr.label, date: dr.date, cat: x.kind === 'transfer' ? x.cat : dr.cat, account: x.kind === 'transfer' ? x.account : dr.acc, volet: dr.volet, note: dr.note, share: dr.share === 'Non partagée' ? null : dr.share, amount: isNaN(n) ? x.amount : (x.amount < 0 ? -1 : 1) * Math.round(n * 100) }) });
+        }
+      } : { volets: [] }
+    };
+  }
+}
+</script>
+</body>
+</html>

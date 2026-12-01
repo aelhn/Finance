@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finance · Accueil</title>
+<link rel="stylesheet" href="_moteur/manrope.css">
+<script src="_moteur/react.production.min.js"></script>
+<script src="_moteur/react-dom.production.min.js"></script>
+<script defer src="_moteur/dc-hors-ligne.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#111418}a{color:#6FA3D9}a:hover{color:#A9C9EC}
+.fx *{box-sizing:border-box}.fx button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;color:#D3D9E1;font-size:15px;font-weight:500;text-decoration:none}.nav:hover{background:#171C22;color:#D3D9E1}.nav.on{background:#6FA3D9;color:#0B1420;font-weight:700}
+.pill{border:0;border-radius:999px;background:#1A1E24;font-weight:700;font-size:14px;height:44px;padding:0 18px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pill:hover{background:#222830}.pill.ac{background:#6FA3D9;color:#0B1420;font-weight:800}.pill.sm{height:36px;font-size:13px;background:#222830}
+.scroll{overflow-y:auto;flex:1;min-height:0;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acc{border:0;background:#1A1E24;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;text-align:left;min-width:0}.acc:hover{background:#1E232A}.acc.on{background:#1B2633;box-shadow:inset 0 0 0 1px #34506E}
+.chip{height:22px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.ln{display:grid;grid-template-columns:62px minmax(0,1fr) auto 150px;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:10px;border-top:1px solid #222830;font-size:13px}.ln:hover{background:#222830}
+.ct{font-size:16px;font-weight:800}
+.grip{width:18px;height:18px;fill:#6A7380;flex:0 0 auto}.acc.ed{cursor:grab;box-shadow:inset 0 0 0 1px #3A4350;animation:jig .35s ease-in-out infinite alternate}.acc.ed:nth-child(2n){animation-delay:.15s}.acc.over{box-shadow:inset 0 0 0 2px #6FA3D9}@keyframes jig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#939CA8}.in{height:40px;border-radius:10px;background:#222830;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;color:#EDF1F6;font-weight:600}.in input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:inherit;font:inherit;user-select:text}
+.selw{position:relative;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap}.selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}.selw option{background:#1A1E24;color:#EDF1F6}.selw svg{width:14px;height:14px;color:#939CA8}
+.w{background:#1A1E24;border-radius:22px;padding:16px 20px;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;overflow:hidden}.w.hero{background:#1B2633;box-shadow:inset 0 0 0 1px #34506E}
+.w.ed{cursor:grab;box-shadow:inset 0 0 0 1px #3A4350;animation:jig .35s ease-in-out infinite alternate}.w.ed:nth-child(2n){animation-delay:.15s}.w.over{box-shadow:inset 0 0 0 2px #6FA3D9}@keyframes jig{from{transform:rotate(-.2deg)}to{transform:rotate(.2deg)}}
+.wt{flex:1;font-size:15px;font-weight:800;color:#EDF1F6;text-decoration:none}.wt:hover{color:#A9C9EC}
+.badge{height:22px;padding:0 8px;border-radius:7px;font-size:12px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#C4CCD6}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.td{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#20252C;color:#EDF1F6;text-decoration:none;font-size:13px}.td:hover{background:#252B33;color:#EDF1F6}
+.wscroll{overflow-y:auto;flex:1;min-height:0;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.kb{border:0;background:transparent;width:26px;height:26px;border-radius:8px;color:#939CA8;font-size:16px;line-height:1}.kb:hover{background:#2A313B;color:#F0A08A}
+.grip{width:16px;height:16px;fill:#6A7380;flex:0 0 auto}
+.mi{border:0;background:transparent;text-align:left;height:38px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700}.mi:hover{background:#2A313B}
+.dbox{border-radius:16px;background:#171C22;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.dbox span{font-size:12px;color:#AEB7C2}.dbox strong{font-size:15px}
+.info{width:16px;height:16px;border-radius:50%;background:#2A313B;color:#AEB7C2;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-style:normal;flex:0 0 auto}
+</style>
+</helmet>
+<div class="fx" style="display: flex; height: 100vh; min-height: 760px; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #EDF1F6; background: #111418; user-select: none">
+  <aside style="flex: 0 0 248px; background: #0A0C0F; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 20px; font-weight: 700"><div style="width: 34px; height: 34px; border-radius: 10px; background: #6FA3D9; color: #0B1420; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>Finance</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Navigation">
+      <a class="nav on" href="Accueil.dc.html">Accueil</a><a class="nav" href="Main.dc.html">Opérations</a><a class="nav" href="Budget.dc.html">Budget</a><a class="nav" href="Recurrents.dc.html">Récurrents</a><a class="nav" href="Entreprise.dc.html">Entreprise</a><a class="nav" href="Investissement.dc.html">Investissement</a><a class="nav" href="Capital.dc.html">Capital</a><a class="nav" href="Dettes.dc.html">Dettes et créances</a><a class="nav" href="Comptes.dc.html">Comptes</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div class="dbox"><span>Date du jour</span><strong>01/12/2026</strong></div><div class="dbox"><span>Heure</span><strong>18:30</strong></div>
+      <a class="nav" href="Parametres.dc.html">Paramètres</a>
+    </div>
+  </aside>
+
+  <main style="flex: 1 1 auto; min-width: 0; height: 100%; padding: 28px 32px; display: flex; flex-direction: column; gap: 18px">
+    <div style="display: flex; align-items: center; gap: 12px">
+      <div style="flex: 1; display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Vue d’ensemble</h1><span style="font-size: 14px; color: #939CA8">Mardi 1er décembre 2026</span></div>
+      <template data-sc="if" value="{{edit}}" hint-placeholder-val="{{false}}"><div style="position: relative"><button class="pill" onClick="{{toggleAdd}}">+ Ajouter un widget</button>
+        <template data-sc="if" value="{{addOpen}}" hint-placeholder-val="{{false}}"><div style="position: absolute; right: 0; top: 52px; z-index: 30; width: 300px; background: #20252C; border-radius: 14px; padding: 6px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 16px 40px rgba(0,0,0,.5)"><template data-sc="for" list="{{hiddenW}}" as="h" hint-placeholder-count="2"><button onClick="{{h.add}}" class="mi">{{h.title}}</button></template><template data-sc="if" value="{{noHidden}}" hint-placeholder-val="{{false}}"><span style="padding: 10px 12px; font-size: 13px; color: #939CA8">Tous les widgets sont affichés</span></template></div></template></div></template>
+      <button class="pill" onClick="{{toggleEdit}}" style="background: {{editBg}}; color: {{editInk}}" aria-label="Personnaliser l’accueil" title="Personnaliser l’accueil"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>{{editLabel}}</button>
+    </div>
+
+    <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(5, minmax(0, 1fr)); grid-auto-flow: dense; gap: 14px">
+      <template data-sc="for" list="{{widgets}}" as="w" hint-placeholder-count="10">
+        <section class="{{w.cls}}" style="grid-column: span {{w.cs}}; grid-row: span {{w.rs}}; {{w.st}}" draggable="{{w.drag}}" onDragStart="{{w.dStart}}" onDragOver="{{w.dOver}}" onDrop="{{w.dDrop}}" onDragEnd="{{w.dEnd}}">
+          <div style="display: flex; align-items: center; gap: 8px; min-width: 0">
+            <template data-sc="if" value="{{w.edit}}" hint-placeholder-val="{{false}}"><svg class="grip" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg></template>
+            <a class="wt ell" href="{{w.href}}">{{w.title}}</a>
+            <template data-sc="if" value="{{w.edit}}" hint-placeholder-val="{{false}}"><button class="kb" onClick="{{w.hide}}" aria-label="Retirer ce widget" title="Retirer">×</button></template>
+          </div>
+
+          <template data-sc="if" value="{{w.isStat}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0; margin-top: auto"><strong style="font-size: 30px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: {{w.ink}}">{{w.value}}</strong><span class="badge" style="background: {{w.badgeBg}}; color: {{w.badgeInk}}">{{w.badge}}</span></div>
+            <span class="ell" style="font-size: 13px; color: #939CA8">{{w.sub}}</span>
+            <template data-sc="if" value="{{w.hasBar}}" hint-placeholder-val="{{false}}"><div style="height: 6px; border-radius: 999px; background: #262C35"><div style="height: 100%; width: {{w.bar}}%; border-radius: 999px; background: #6FA3D9"></div></div></template>
+          </template>
+
+          <template data-sc="if" value="{{w.isAccounts}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; min-height: 0">
+              <template data-sc="for" list="{{w.accounts}}" as="a" hint-placeholder-count="6"><div style="display: flex; align-items: center; gap: 10px; font-size: 13px"><i class="dot" style="background: {{a.col}}"></i><span class="ell" style="flex: 1">{{a.name}}</span><strong style="white-space: nowrap; color: {{a.ink}}">{{a.value}}</strong></div></template>
+            </div>
+          </template>
+
+          <template data-sc="if" value="{{w.isTodo}}" hint-placeholder-val="{{false}}">
+            <div class="wscroll" style="display: flex; flex-direction: column; gap: 6px">
+              <template data-sc="for" list="{{w.todo}}" as="t" hint-placeholder-count="6"><a class="td" href="{{t.href}}"><i class="dot" style="background: {{t.col}}"></i><span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span class="ell" style="font-weight: 700">{{t.label}}</span><span class="ell" style="font-size: 12px; color: #939CA8">{{t.sub}}</span></span><strong style="white-space: nowrap; font-size: 13px; color: {{t.ink}}">{{t.value}}</strong></a></template>
+            </div>
+          </template>
+
+          <template data-sc="if" value="{{w.isCapital}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: baseline; gap: 12px"><strong style="font-size: 26px; font-weight: 800; white-space: nowrap">{{w.capTheo}}</strong><span class="badge" style="background: #1B2B22; color: #7FCB9A">{{w.capDelta}}</span><span style="flex: 1"></span><span class="lg"><i style="background: #5FC4B8"></i>Théorique</span><span class="lg"><i style="background: #6FA3D9"></i>Réel</span></div>
+            <div style="flex: 1; min-height: 0; position: relative"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-label="Évolution du capital"><path d="{{w.cap.area}}" fill="rgba(127,203,154,.16)"></path><path d="{{w.cap.real}}" fill="none" stroke="#6FA3D9" stroke-width="2.5" vector-effect="non-scaling-stroke"></path><path d="{{w.cap.theo}}" fill="none" stroke="#5FC4B8" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #6A7380"><template data-sc="for" list="{{w.capX}}" as="x" hint-placeholder-count="6"><span>{{x}}</span></template></div>
+          </template>
+
+          <template data-sc="if" value="{{w.isBudget}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; flex-direction: column; justify-content: space-evenly; flex: 1; min-height: 0">
+              <template data-sc="for" list="{{w.budget}}" as="b" hint-placeholder-count="6"><div style="display: flex; flex-direction: column; gap: 5px"><div style="display: flex; align-items: center; gap: 8px; font-size: 13px"><i class="dot" style="background: {{b.col}}"></i><span style="flex: 1; font-weight: 700">{{b.name}}</span><span style="color: {{b.ink}}">{{b.spent}}</span><span style="color: #6A7380">/ {{b.env}}</span></div><div style="height: 6px; border-radius: 999px; background: #262C35"><div style="height: 100%; width: {{b.w}}%; border-radius: 999px; background: {{b.bar}}"></div></div></div></template>
+            </div>
+          </template>
+
+          <template data-sc="if" value="{{w.isSavings}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: baseline; gap: 10px"><strong style="font-size: 26px; font-weight: 800; white-space: nowrap; color: #7FCB9A">{{w.epYear}}</strong><span style="font-size: 13px; color: #939CA8">en 2026</span></div>
+            <div style="flex: 1; min-height: 0; display: flex; align-items: stretch; gap: 4px; position: relative">
+              <template data-sc="for" list="{{w.epBars}}" as="b" hint-placeholder-count="11"><div title="{{b.tip}}" style="flex: 1; position: relative"><div style="position: absolute; left: 0; right: 0; top: {{b.top}}%; height: {{b.h}}%; border-radius: 3px; background: {{b.col}}"></div></div></template>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: #6A7380"><span>janv.</span><span>nov.</span></div>
+          </template>
+
+          <template data-sc="if" value="{{w.isPea}}" hint-placeholder-val="{{false}}">
+            <div style="display: flex; align-items: baseline; gap: 10px"><strong style="font-size: 26px; font-weight: 800; white-space: nowrap">413,72 €</strong><span class="badge" style="background: #1B2B22; color: #7FCB9A">+3,4 %</span></div>
+            <span style="font-size: 13px; color: #939CA8">+ 13,72 € sur 400 € versés · DCAM 5,947 €</span>
+            <div style="flex: 1; min-height: 0; position: relative"><svg viewBox="0 0 1000 300" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-hidden="true"><path d="{{w.pea.inv}}" fill="none" stroke="#6FA3D9" stroke-width="2" stroke-dasharray="6 5" vector-effect="non-scaling-stroke"></path><path d="{{w.pea.val}}" fill="none" stroke="#5FC4B8" stroke-width="2.5" vector-effect="non-scaling-stroke"></path></svg></div>
+            <span style="font-size: 12px; color: #939CA8">Prochain versement visé : 100 € en décembre</span>
+          </template>
+        </section>
+      </template>
+    </div>
+  </main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { edit: false, add: false, drag: null, over: null,
+      order: ['capReal', 'capTheo', 'month', 'biz', 'accounts', 'capital', 'todo', 'budget', 'savings', 'pea'], hidden: [] };
+  }
+  renderVals() {
+    const st = this.state, set = (p) => this.setState(p);
+    const W = {
+      capReal: { title: 'Capital réel', cs: 1, rs: 1, href: 'Capital.dc.html', kind: 'stat', value: '2 097,03 €', badge: '+ 32 €', sub: 'sur novembre · comptes, PayPal, livret', ink: '#EDF1F6', hero: true },
+      capTheo: { title: 'Capital théorique', cs: 1, rs: 1, href: 'Capital.dc.html', kind: 'stat', value: '2 366,06 €', badge: '+ 250 €', sub: 'sur novembre · net d’impôts', ink: '#EDF1F6' },
+      month: { title: 'Décembre', cs: 1, rs: 1, href: 'Main.dc.html', kind: 'stat', value: '1 450 €', badge: '0 % dépensé', sub: 'reste à dépenser · 612 € de récurrents prévus', ink: '#EDF1F6', bar: 0 },
+      biz: { title: 'Micro-entreprise', cs: 1, rs: 1, href: 'Entreprise.dc.html', kind: 'stat', value: '2 058,34 €', badge: 'CA 2026', sub: 'Urssaf T4 : 95,61 € avant le 31/01', ink: '#EDF1F6' },
+      accounts: { title: 'Soldes des comptes', cs: 1, rs: 2, href: 'Comptes.dc.html', kind: 'accounts' },
+      capital: { title: 'Évolution du capital', cs: 2, rs: 2, href: 'Capital.dc.html', kind: 'capital' },
+      todo: { title: 'À faire', cs: 1, rs: 2, href: '#', kind: 'todo' },
+      budget: { title: 'Budget de novembre', cs: 2, rs: 2, href: 'Budget.dc.html', kind: 'budget' },
+      savings: { title: 'Épargne par mois', cs: 1, rs: 2, href: 'Capital.dc.html', kind: 'savings' },
+      pea: { title: 'PEA Fortuneo', cs: 1, rs: 2, href: 'Investissement.dc.html', kind: 'pea' }
+    };
+    const move = (from, to) => { const o = st.order.filter((x) => x !== from), i = o.indexOf(to); o.splice(i < 0 ? o.length : i, 0, from); return o; };
+    const mkW = (D) => st.order.filter((k) => !st.hidden.includes(k)).map((k) => { const w = W[k];
+      return { ...w, k, cls: 'w' + (w.hero ? ' hero' : '') + (st.edit ? ' ed' : '') + (st.over === k && st.drag !== k ? ' over' : ''), st: st.drag === k ? 'opacity: .35' : '',
+        isStat: w.kind === 'stat', isAccounts: w.kind === 'accounts', isTodo: w.kind === 'todo', isCapital: w.kind === 'capital', isBudget: w.kind === 'budget', isSavings: w.kind === 'savings', isPea: w.kind === 'pea',
+        badgeBg: w.badge && w.badge[0] === '+' ? '#1B2B22' : '#222830', badgeInk: w.badge && w.badge[0] === '+' ? '#7FCB9A' : '#C4CCD6', hasBar: w.bar !== undefined, bar: w.bar || 0,
+        drag: st.edit ? 'true' : 'false', edit: st.edit, hide: () => set({ hidden: [...st.hidden, k] }),
+        dStart: (e) => { if (!st.edit) return; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', k); } catch (x) {} set({ drag: k }); },
+        dOver: (e) => { if (!st.edit) return; e.preventDefault(); if (st.over !== k) set({ over: k }); },
+        dDrop: (e) => { e.preventDefault(); if (st.drag && st.drag !== k) set({ order: move(st.drag, k), drag: null, over: null }); },
+        dEnd: () => set({ drag: null, over: null }), ...D }; });
+    const accounts = [['Compte chèque ···412', '1 284,16 €', '#6FA3D9'], ['Livret A ···318', '850,00 €', '#7FCB9A'], ['PEA ···055', '413,72 €', '#5FC4B8'], ['Parts sociales', '25,00 €', '#E6C36E'], ['PayPal', '6,00 €', '#C9A0DC'], ['Carte ···907 (en-cours)', '− 43,13 €', '#F0A08A']].map(([name, value, col]) => ({ name, value, col, ink: value[0] === '−' ? '#F0A08A' : '#EDF1F6' }));
+    const todo = [['1 ligne à vérifier', 'import Crédit Agricole · Bar du Port', '18,50 €', '#E6C36E', 'Import.dc.html'], ['Relevé PayPal à importer', 'dernier import le 31/10', '', '#E6C36E', 'Comptes.dc.html'], ['Versement PEA de décembre', 'pas encore fait · objectif 100 €', '100 €', '#5FC4B8', 'Investissement.dc.html'], ['Échéance casque · 3/4', 'PayPal · le 20/12', '24,99 €', '#F0A08A', 'DettesNFois.dc.html'], ['Tricount Couple', 'à récupérer', '+ 27,10 €', '#7FCB9A', 'Dettes.dc.html'], ['Déclaration Urssaf T4', 'avant le 31/01', '95,61 €', '#A9C9EC', 'EntrepriseUrssaf.dc.html']]
+      .map(([label, sub, value, col, href]) => ({ label, sub, value, col, href, ink: value[0] === '+' ? '#7FCB9A' : '#EDF1F6' }));
+    const budget = [['Charges', '#6FA3D9', 612, 620], ['Courses', '#7FCB9A', 288, 300], ['Transport', '#A9C9EC', 64, 80], ['Plaisir', '#E6C36E', 152, 120], ['Abonnements', '#C9A0DC', 61, 65], ['Resto / Bar', '#F0A060', 38, 60]]
+      .map(([name, col, s, e]) => ({ name, col, spent: s.toLocaleString('fr-FR') + ' €', env: e.toLocaleString('fr-FR') + ' €', w: Math.min(100, s / e * 100), bar: s > e ? '#F0A08A' : col, ink: s > e ? '#F0A08A' : '#EDF1F6' }));
+    const real = [919, 1010, 970, 1150, 1310, 1190, 1280, 1070, 1250, 1490, 1620, 1360, 1510, 1620, 1680, 1870, 2180, 2220, 2240, 2050, 2370, 2065, 2097], theo = real.map((v, i) => v + 25 + [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 100, 205, 56, 30, 269][i]);
+    const lo = 800, hi = 2500, P = (a) => a.map((v, i) => (i ? 'L' : 'M') + (i * 1000 / (a.length - 1)).toFixed(1) + ' ' + (300 - (v - lo) / (hi - lo) * 300).toFixed(1)).join('');
+    const cap = { real: P(real), theo: P(theo), area: P(theo) + real.slice().reverse().map((v, i) => 'L' + ((real.length - 1 - i) * 1000 / (real.length - 1)).toFixed(1) + ' ' + (300 - (v - lo) / (hi - lo) * 300).toFixed(1)).join('') + 'Z' };
+    const ep = [150, 110, 60, 190, 310, 40, 120, -90, 70, 140, 182], M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.'], eMax = 320, eMin = -100, z = eMax / (eMax - eMin) * 100;
+    const epBars = ep.map((v, i) => ({ top: v >= 0 ? z - v / (eMax - eMin) * 100 : z, h: Math.abs(v) / (eMax - eMin) * 100, col: v >= 0 ? '#7FCB9A' : '#F0A08A', tip: M[i] + ' : ' + (v >= 0 ? '+ ' : '− ') + Math.abs(v) + ' €' }));
+    const pv = [0, 100, 101, 100, 204, 205, 203, 306, 308, 310, 312, 311, 413.7], pi = [0, 100, 100, 100, 200, 200, 200, 300, 300, 300, 300, 300, 400], PP = (a) => a.map((v, i) => (i ? 'L' : 'M') + (i * 1000 / (a.length - 1)).toFixed(1) + ' ' + (290 - v / 450 * 280).toFixed(1)).join('');
+    const hiddenW = st.hidden.map((k) => ({ title: W[k].title, add: () => set({ hidden: st.hidden.filter((x) => x !== k), add: false }) }));
+    const widgets = mkW({ accounts, todo, budget, cap, capX: ['janv. 25', 'mai 25', 'sept. 25', 'janv. 26', 'mai 26', 'nov. 26'], capTheo: '2 366,06 €', capDelta: '+ 1 447 € depuis janv. 25', epYear: '+ 1 282 €', epBars, pea: { val: PP(pv), inv: PP(pi) } });
+    return { widgets, accounts, todo, budget, cap, capTheo: '2 366,06 €', capDelta: '+ 1 447 € depuis janv. 25', capX: ['janv. 25', 'mai 25', 'sept. 25', 'janv. 26', 'mai 26', 'nov. 26'],
+      epYear: '+ 1 282 €', epBars, pea: { val: PP(pv), inv: PP(pi) }, edit: st.edit, hiddenW, noHidden: !st.hidden.length, addOpen: st.add, toggleAdd: () => set({ add: !st.add }),
+      toggleEdit: () => set({ edit: !st.edit, add: false, drag: null, over: null }), editLabel: st.edit ? 'Terminer' : 'Personnaliser', editBg: st.edit ? '#6FA3D9' : '#1A1E24', editInk: st.edit ? '#0B1420' : '#EDF1F6' };
+  }
+}
+</script>
+</body>
+</html>

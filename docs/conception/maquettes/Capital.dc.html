@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finance · Capital</title>
+<link rel="stylesheet" href="_moteur/manrope.css">
+<script src="_moteur/react.production.min.js"></script>
+<script src="_moteur/react-dom.production.min.js"></script>
+<script defer src="_moteur/dc-hors-ligne.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&amp;display=swap">
+<style>
+body{margin:0;background:#111418}a{color:#6FA3D9}a:hover{color:#A9C9EC}
+.fx *{box-sizing:border-box}.fx button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;color:#D3D9E1;font-size:15px;font-weight:500;text-decoration:none}.nav:hover{background:#171C22;color:#D3D9E1}.nav.on{background:#6FA3D9;color:#0B1420;font-weight:700}
+.pill{border:0;border-radius:999px;background:#1A1E24;font-weight:700;font-size:14px;height:44px;padding:0 18px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pill:hover{background:#222830}.pill.ac{background:#6FA3D9;color:#0B1420;font-weight:800}.pill.sm{height:36px;font-size:13px;background:#222830}
+.scroll{overflow-y:auto;flex:1;min-height:0;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.acc{border:0;background:#1A1E24;border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:10px;text-align:left;min-width:0}.acc:hover{background:#1E232A}.acc.on{background:#1B2633;box-shadow:inset 0 0 0 1px #34506E}
+.chip{height:22px;padding:0 9px;border-radius:7px;font-size:11px;font-weight:800;display:inline-flex;align-items:center;white-space:nowrap}
+.ln{display:grid;grid-template-columns:62px minmax(0,1fr) auto 150px;align-items:center;gap:12px;height:48px;padding:0 10px;border-radius:10px;border-top:1px solid #222830;font-size:13px}.ln:hover{background:#222830}
+.ct{font-size:16px;font-weight:800}
+.grip{width:18px;height:18px;fill:#6A7380;flex:0 0 auto}.acc.ed{cursor:grab;box-shadow:inset 0 0 0 1px #3A4350;animation:jig .35s ease-in-out infinite alternate}.acc.ed:nth-child(2n){animation-delay:.15s}.acc.over{box-shadow:inset 0 0 0 2px #6FA3D9}@keyframes jig{from{transform:rotate(-.25deg)}to{transform:rotate(.25deg)}}
+.fl{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:700;color:#939CA8}.in{height:40px;border-radius:10px;background:#222830;display:flex;align-items:center;gap:6px;padding:0 12px;font-size:14px;color:#EDF1F6;font-weight:600}.in input{flex:1;min-width:0;border:0;outline:none;background:transparent;color:inherit;font:inherit;user-select:text}
+.selw{position:relative;display:inline-flex;align-items:center;gap:8px;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap}.selw select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}.selw option{background:#1A1E24;color:#EDF1F6}.selw svg{width:14px;height:14px;color:#939CA8}
+.lg{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#C4CCD6}.lg i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.br{display:grid;grid-template-columns:140px minmax(0,1fr) 104px;align-items:center;gap:12px;height:34px;padding:0 6px;border-radius:8px;font-size:13px}.br:hover{background:#20252C}
+.al{display:flex;align-items:center;gap:10px;height:40px;padding:0 6px;border-radius:8px;border-top:1px solid #222830;font-size:13px;color:#EDF1F6;text-decoration:none}.al:hover{background:#20252C;color:#EDF1F6}
+.info{width:16px;height:16px;border-radius:50%;background:#2A313B;color:#AEB7C2;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-style:normal}
+.dbox{border-radius:16px;background:#171C22;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.dbox span{font-size:12px;color:#AEB7C2}.dbox strong{font-size:15px}
+</style>
+</helmet>
+<div class="fx" style="display: flex; height: 100vh; min-height: 760px; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #EDF1F6; background: #111418; user-select: none">
+  <aside style="flex: 0 0 248px; background: #0A0C0F; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 20px; font-weight: 700"><div style="width: 34px; height: 34px; border-radius: 10px; background: #6FA3D9; color: #0B1420; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>Finance</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Navigation">
+      <a class="nav" href="Accueil.dc.html">Accueil</a><a class="nav" href="Main.dc.html">Opérations</a><a class="nav" href="Budget.dc.html">Budget</a><a class="nav" href="Recurrents.dc.html">Récurrents</a><a class="nav" href="Entreprise.dc.html">Entreprise</a><a class="nav" href="Investissement.dc.html">Investissement</a><a class="nav on" href="Capital.dc.html">Capital</a><a class="nav" href="Dettes.dc.html">Dettes et créances</a><a class="nav" href="Comptes.dc.html">Comptes</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div class="dbox"><span>Date du jour</span><strong>01/12/2026</strong></div><div class="dbox"><span>Heure</span><strong>18:30</strong></div>
+      <a class="nav" href="Parametres.dc.html">Paramètres</a>
+    </div>
+  </aside>
+
+  <main style="flex: 1 1 auto; min-width: 0; height: 100%; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 14px">
+      <h1 style="margin: 0; flex: 1; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Capital</h1>
+      <template data-sc="if" value="{{zoomed}}" hint-placeholder-val="{{false}}"><button class="pill" onClick="{{resetZoom}}">Tout afficher</button></template>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <template data-sc="for" list="{{cards}}" as="c" hint-placeholder-count="4">
+        <div style="background: {{c.bg}}; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; box-shadow: {{c.ring}}; min-width: 0">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: {{c.labelInk}}">{{c.label}}</span><template data-sc="if" value="{{c.hasTip}}" hint-placeholder-val="{{false}}"><span class="info" title="{{c.tip}}" aria-label="{{c.tip}}">i</span></template></div>
+          <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0"><strong style="font-size: 28px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: {{c.ink}}">{{c.value}}</strong><span class="ell" style="font-size: 13px; color: {{c.subInk}}">{{c.sub}}</span></div>
+        </div>
+      </template>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <div style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <section style="flex: 1.45; min-height: 0; background: #1A1E24; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 16px"><span class="ct" style="flex: 1">Évolution</span>
+            <span class="lg"><i style="background: #5FC4B8"></i>Capital théorique (net d’impôts)</span><span class="lg"><i style="background: #6FA3D9"></i>Capital réel</span></div>
+          <div style="flex: 1; min-height: 0; display: flex; gap: 10px">
+            <div style="position: relative; width: 60px"><template data-sc="for" list="{{ev.ticks}}" as="t" hint-placeholder-count="5"><span style="position: absolute; right: 0; top: {{t.top}}%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: #6A7380">{{t.label}}</span></template></div>
+            <div onMouseMove="{{evMove}}" onMouseLeave="{{leave}}" onWheel="{{wheel}}" onDoubleClick="{{resetZoom}}" style="position: relative; flex: 1; min-width: 0; cursor: crosshair">
+              <template data-sc="for" list="{{ev.ticks}}" as="t" hint-placeholder-count="5"><div style="position: absolute; left: 0; right: 0; top: {{t.top}}%; border-top: 1px solid #262C35"></div></template>
+              <svg viewBox="0 0 1000 400" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%" aria-label="Évolution du capital"><path d="{{ev.area}}" fill="rgba(127,203,154,.16)"></path><path d="{{ev.real}}" fill="none" stroke="#6FA3D9" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path><path d="{{ev.net}}" fill="none" stroke="#5FC4B8" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+              <template data-sc="if" value="{{hov}}" hint-placeholder-val="{{false}}">
+                <div style="position: absolute; top: 0; bottom: 0; left: {{hx}}%; border-left: 1px solid #4A525E; pointer-events: none"></div>
+                <div style="position: absolute; top: {{ev.yNet}}%; left: {{hx}}%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #5FC4B8; box-shadow: 0 0 0 3px #1A1E24; pointer-events: none"></div>
+                <div style="position: absolute; top: {{ev.yReal}}%; left: {{hx}}%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: #6FA3D9; box-shadow: 0 0 0 3px #1A1E24; pointer-events: none"></div>
+                <div style="position: absolute; top: 8px; left: {{hx}}%; transform: translateX({{tShift}}); background: #0F1216; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.4)"><strong>{{hDate}}</strong><template data-sc="for" list="{{hRows}}" as="r" hint-placeholder-count="4"><span style="display: flex; justify-content: space-between; gap: 18px"><span style="color: {{r.ink}}">{{r.k}}</span><b>{{r.v}}</b></span></template></div>
+              </template>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-left: 70px; font-size: 11px; font-weight: 700; color: #6A7380"><template data-sc="for" list="{{xl}}" as="x" hint-placeholder-count="6"><span>{{x}}</span></template></div>
+        </section>
+
+        <section style="flex: 1; min-height: 0; background: #1A1E24; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 12px">
+          <div style="display: flex; align-items: center; gap: 16px"><span class="ct" style="flex: 1">Épargne par mois</span>
+            <span class="lg"><i style="background: #7FCB9A; height: 10px; width: 10px"></i>Épargné</span><span class="lg"><i style="background: #F0A08A; height: 10px; width: 10px"></i>Dépensé en plus</span><span class="lg"><i style="background: #EDF1F6; height: 2px"></i>Cumul</span></div>
+          <div style="flex: 1; min-height: 0; display: flex; gap: 10px">
+            <div style="position: relative; width: 60px"><template data-sc="for" list="{{sv.ticks}}" as="t" hint-placeholder-count="5"><span style="position: absolute; right: 0; top: {{t.top}}%; transform: translateY(-50%); font-size: 11px; font-weight: 700; color: #6A7380">{{t.label}}</span></template></div>
+            <div onMouseMove="{{svMove}}" onMouseLeave="{{leave}}" onWheel="{{wheel}}" onDoubleClick="{{resetZoom}}" style="position: relative; flex: 1; min-width: 0">
+              <div style="position: absolute; left: 0; right: 0; top: {{sv.zero}}%; border-top: 1px solid #4A525E"></div>
+              <template data-sc="for" list="{{sv.bars}}" as="b" hint-placeholder-count="12"><div style="position: absolute; left: {{b.x}}%; width: {{b.w}}%; top: {{b.top}}%; height: {{b.h}}%; border-radius: 4px; background: {{b.col}}; opacity: {{b.op}}"></div></template>
+              <svg viewBox="0 0 1000 400" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none" aria-hidden="true"><path d="{{sv.cum}}" fill="none" stroke="#EDF1F6" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"></path></svg>
+              <template data-sc="if" value="{{hov}}" hint-placeholder-val="{{false}}"><div style="position: absolute; top: 8px; left: {{hx}}%; transform: translateX({{tShift}}); background: #0F1216; border-radius: 12px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; font-size: 12px; white-space: nowrap; pointer-events: none; box-shadow: 0 8px 24px rgba(0,0,0,.4)"><strong>{{hDate}}</strong><span style="display: flex; justify-content: space-between; gap: 18px"><span style="color: {{hEpInk}}">Épargne du mois</span><b>{{hEp}}</b></span><span style="display: flex; justify-content: space-between; gap: 18px"><span style="color: #C4CCD6">Cumul</span><b>{{hCum}}</b></span></div></template>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding-left: 70px; font-size: 11px; font-weight: 700; color: #6A7380"><template data-sc="for" list="{{xl}}" as="x" hint-placeholder-count="6"><span>{{x}}</span></template></div>
+        </section>
+      </div>
+
+      <aside style="flex: 0 0 480px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <section style="background: #1A1E24; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 6px">
+          <span class="ct" style="margin-bottom: 6px">Du réel au théorique</span>
+          <template data-sc="for" list="{{bridge}}" as="b" hint-placeholder-count="8">
+            <div class="br" onClick="{{b.go}}" style="cursor: {{b.cursor}}" title="{{b.tip}}">
+              <span class="ell" style="font-weight: {{b.fw}}; color: {{b.labelInk}}">{{b.label}}</span>
+              <div style="position: relative; height: {{b.bh}}px"><div style="position: absolute; top: 0; bottom: 0; left: {{b.x}}%; width: {{b.w}}%; border-radius: 4px; background: {{b.col}}"></div></div>
+              <strong style="text-align: right; white-space: nowrap; color: {{b.ink}}">{{b.value}}</strong>
+            </div>
+          </template>
+        </section>
+        <section style="flex: 1; min-height: 0; background: #1A1E24; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 10px">
+          <span class="ct">Où est mon argent</span>
+          <div style="display: flex; height: 12px; border-radius: 999px; overflow: hidden; gap: 2px"><template data-sc="for" list="{{alloc}}" as="a" hint-placeholder-count="6"><div title="{{a.name}} · {{a.pct}}" style="width: {{a.w}}%; background: {{a.col}}"></div></template></div>
+          <div class="scroll" style="display: flex; flex-direction: column">
+            <template data-sc="for" list="{{alloc}}" as="a" hint-placeholder-count="6">
+              <a class="al" href="{{a.href}}"><i style="width: 10px; height: 10px; border-radius: 3px; background: {{a.col}}"></i><span class="ell" style="flex: 1">{{a.name}}</span><span style="color: #939CA8; min-width: 44px; text-align: right">{{a.pct}}</span><strong style="min-width: 100px; text-align: right; color: {{a.ink}}">{{a.value}}</strong></a>
+            </template>
+          </div>
+        </section>
+      </aside>
+    </div>
+  </main>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = { za: null, zb: null, h: null }; }
+  eur(v, d, sign) { d = d === undefined ? 2 : d; const s = Math.abs(v).toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d }) + ' €'; return sign ? (v < 0 ? '− ' : '+ ') + s : (v < 0 ? '− ' : '') + s; }
+  nice(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw || 1))), n = raw / p; return (n <= 1 ? 1 : n <= 1.25 ? 1.25 : n <= 1.5 ? 1.5 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 3 ? 3 : n <= 4 ? 4 : n <= 5 ? 5 : 10) * p; }
+  renderVals() {
+    const st = this.state, set = (p) => this.setState(p), M = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+    // ---- historique mensuel, de janvier 2025 à novembre 2026 (fin de mois) ----
+    const ep = [120, 85, -40, 210, 160, -120, 90, -210, 180, 240, 130, -260, 150, 110, 60, 190, 310, 40, 120, -90, 70, 140, 182.4];
+    const N = ep.length, pea = Array(N).fill(0), placV = Array(N).fill(0), cd = Array(N).fill(0), loan = Array(N).fill(0);
+    [[18, 100], [19, 100], [20, 100], [22, 100]].forEach(([m, v]) => { pea[m] = v; });
+    [[18, 100.12], [19, 204.80], [20, 306.30], [21, 312.40], [22, 413.72]].forEach(([m, v]) => { placV[m] = v; });
+    [[20, -250], [21, -282.40], [22, -165.38]].forEach(([m, v]) => { cd[m] = v; });
+    [[20, 250], [21, -50], [22, -50]].forEach(([m, v]) => { loan[m] = v; });
+    const real = Array(N); real[N - 1] = 2097.03; for (let m = N - 1; m > 0; m--) real[m - 1] = real[m] - ep[m] + pea[m] - loan[m];
+    let inv = 0; const pts = ep.map((e, m) => { inv += pea[m]; const gross = real[m] + placV[m] + 25 + cd[m], tax = Math.max(0, placV[m] - inv) * 0.314; return { m, ep: e, real: real[m], net: gross - tax, after: gross - tax, tax, inv, plac: placV[m] }; });
+    let cum = 0; pts.forEach((q) => { cum += q.ep; q.cum = cum; });
+    const lab = (m) => M[m % 12] + ' ' + String(25 + Math.floor(m / 12));
+    // ---- série journalière, interpolée entre deux fins de mois ----
+    const D0 = new Date(2025, 0, 1), dayOf = (dt) => Math.round((dt - D0) / 864e5), dOf = (d) => new Date(D0.getTime() + d * 864e5), DN = dayOf(new Date(2026, 11, 1));
+    pts.forEach((q) => { q.d = dayOf(new Date(2025, q.m + 1, 0)); q.d0 = dayOf(new Date(2025, q.m, 1)); });
+    const days = []; for (let d = 0, k = 0; d <= DN; d++) { while (k < N - 1 && pts[k].d < d) k++; const B = pts[k], A = k ? pts[k - 1] : { d: -1, real: B.real - B.ep, net: B.net - B.ep };
+      const t = d >= B.d ? 1 : (d - A.d) / (B.d - A.d), w = Math.sin(Math.PI * t) * (Math.sin(d * 0.8) * 14 + Math.sin(d * 0.23) * 22), f = d > B.d ? 1 : t;
+      days.push({ d, dt: dOf(d), real: A.real + (B.real - A.real) * f + (d > B.d ? 0 : w), net: A.net + (B.net - A.net) * f + (d > B.d ? 0 : w) }); }
+    // ---- zoom molette, en jours ; les deux graphes partagent la même fenêtre ----
+    const za = st.za === null ? 0 : st.za, zb = st.zb === null ? DN : st.zb, span = Math.max(1, zb - za), daily = span <= 62;
+    const vis = daily ? days.slice(za, zb + 1) : [days[za], ...pts.filter((q) => q.d > za && q.d < zb).map((q) => days[q.d]), days[zb]], n = vis.length - 1;
+    const XD = (d) => (d - za) / span * 1000, X = (i) => XD(vis[i].d).toFixed(1);
+    const wheel = (e) => { if (e.preventDefault) e.preventDefault(); const r = e.currentTarget.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), c = za + span * f;
+      let sp = Math.round(Math.max(14, Math.min(DN, span * (e.deltaY < 0 ? 0.75 : 1.33)))), a = Math.round(c - sp * f), b = a + sp; if (a < 0) { a = 0; b = sp; } if (b > DN) { b = DN; a = b - sp; } set({ za: a, zb: b, h: null }); };
+    const fmtD = (dt) => dt.getDate() + ' ' + M[dt.getMonth()] + ' ' + dt.getFullYear();
+    // ---- graphe évolution ----
+    const lo = Math.min(...vis.map((q) => q.real)), hi = Math.max(...vis.map((q) => q.net)), step = [10, 20, 25, 50, 100, 200, 250, 500, 600, 750, 1000, 2000, 5000].find((t) => Math.floor(lo * 0.97 / t) * t + 4 * t >= hi * 1.02) || 10000, y0 = Math.max(0, Math.floor(lo * 0.97 / step) * step), top = y0 + step * 4;
+    const Y = (v) => (400 - (v - y0) / (top - y0) * 400).toFixed(1), line = (k) => vis.map((q, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(q[k])).join('');
+    let hq = null; if (st.h !== null) { hq = vis.reduce((b, q) => Math.abs(q.d - st.h) < Math.abs(b.d - st.h) ? q : b, vis[0]); }
+    const hm = hq ? pts.findIndex((q) => q.d >= hq.d) : -1, hmIdx = hm < 0 ? N - 1 : hm;
+    const ev = { ticks: [0, 1, 2, 3, 4].map((k) => ({ top: 100 - k * 25, label: (y0 + (top - y0) * k / 4).toLocaleString('fr-FR', { maximumFractionDigits: 0 }) + ' €' })),
+      net: line('net'), real: line('real'), area: line('net') + vis.map((q, i) => 'L' + X(n - i) + ' ' + Y(vis[n - i].real)).join('') + 'Z', yNet: hq ? 100 - (hq.net - y0) / (top - y0) * 100 : 0, yReal: hq ? 100 - (hq.real - y0) / (top - y0) * 100 : 0 };
+    // ---- graphe épargne : un mois = une barre, posée sur la partie du mois visible ----
+    const mv2 = pts.filter((q) => q.d >= za && q.d0 <= zb), c0 = mv2.length ? mv2[0].cum - mv2[0].ep : 0;
+    const sMax = Math.max(1, ...mv2.map((q) => q.ep)), sMin = Math.min(0, ...mv2.map((q) => q.ep)), sStep = [10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000].find((t) => Math.floor(sMin / t) * t + 4 * t >= sMax) || 10000, sLo = Math.floor(sMin / sStep) * sStep, sHi = sLo + sStep * 4;
+    const SY = (v) => 100 - (v - sLo) / (sHi - sLo) * 100;
+    const sv = { ticks: [0, 1, 2, 3, 4].map((k) => ({ top: 100 - k * 25, label: this.eur(sLo + (sHi - sLo) * k / 4, 0) })), zero: SY(0),
+      bars: mv2.map((q) => { const a = Math.max(q.d0, za), b = Math.min(q.d, zb), w = (b - a + 1) / span * 100 * 0.7, x = ((a + b) / 2 - za) / span * 100 - w / 2;
+        return { x, w, top: Math.min(SY(q.ep), SY(0)), h: Math.abs(SY(q.ep) - SY(0)), col: q.ep >= 0 ? '#7FCB9A' : '#F0A08A', op: !hq || pts[hmIdx] === q ? 1 : 0.45 }; }),
+      cum: (() => { if (!mv2.length) return ''; const cv = mv2.map((q) => q.cum - c0), cl = Math.min(0, ...cv), ch = Math.max(1, ...cv) * 1.08; return mv2.map((q, i) => (i ? 'L' : 'M') + XD(Math.min(q.d, zb)).toFixed(1) + ' ' + (400 - (cv[i] - cl) / (ch - cl) * 400).toFixed(1)).join(''); })() };
+    // ---- cartes ----
+    const last = pts[N - 1], prev = pts[N - 2], y26 = pts.slice(12).reduce((t, q) => t + q.ep, 0);
+    const cards0 = [
+      { label: 'Capital réel', value: this.eur(last.real), sub: this.eur(last.real - prev.real, 0, true) + ' sur novembre', ink: '#6FA3D9', subInk: '#939CA8', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8', tip: 'Comptes, PayPal et livret, moins l’en-cours de la carte' },
+      { label: 'Capital théorique', value: this.eur(last.net), sub: this.eur(last.net - prev.net, 0, true) + ' sur novembre', ink: '#EDF1F6', subInk: last.net >= prev.net ? '#7FCB9A' : '#F0A08A', bg: '#1B2633', ring: 'inset 0 0 0 1px #34506E', labelInk: '#A9C9EC', tip: 'Réel + placements nets d’impôts + parts sociales + ce qu’on me doit − ce que je dois' },
+      { label: 'Impôts si je vendais', value: this.eur(last.tax), sub: '31,4 % des gains', ink: '#EDF1F6', subInk: '#939CA8', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8', tip: '31,4 % des gains tant que le PEA a moins de 5 ans (12,8 % d’impôt sur le revenu + 18,6 % de prélèvements sociaux), puis 18,6 % seulement à partir de mars 2031.' },
+      { label: 'Épargné en 2026', value: this.eur(y26, 0, true), sub: 'novembre ' + this.eur(last.ep, 0, true), ink: '#7FCB9A', subInk: '#939CA8', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8', tip: 'Revenus − dépenses ; les virements entre comptes n’y entrent pas' }
+    ];
+    const cards = cards0.map((c) => ({ ...c, hasTip: !!c.tip }));
+    // ---- du réel au net (cascade) ----
+    const steps = [['Capital réel', last.real, 'base', '#6FA3D9', 'Comptes.dc.html'], ['Placements', 413.72, 'add', '#5FC4B8', 'Investissement.dc.html'], ['Impôts si je vendais', -last.tax, 'add', '#939CA8', 'Investissement.dc.html'], ['Parts sociales', 25, 'add', '#E6C36E', 'Comptes.dc.html'], ['On me doit', 127.10, 'add', '#7FCB9A', 'Dettes.dc.html'], ['Je dois', -292.48, 'add', '#F0A08A', 'Dettes.dc.html'], ['Capital théorique', last.net, 'total', '#EDF1F6', '']];
+    let acc = 0; const sc = Math.max(...steps.map((s) => { acc = s[2] === 'add' ? acc + s[1] : s[1]; return acc; })) * 1.02; let run = 0;
+    const bridge = steps.map(([label, v, kind, col, href]) => { let a, b; if (kind === 'add') { a = Math.min(run, run + v); b = Math.max(run, run + v); run += v; } else { a = 0; b = v; run = v; }
+      return { label, x: a / sc * 100, w: Math.max(0.6, (b - a) / sc * 100), col: kind === 'total' ? '#4A6F94' : col, bh: kind === 'add' ? 12 : 16, value: kind === 'add' ? this.eur(v, 2, true) : this.eur(v), ink: kind === 'add' ? (v >= 0 ? '#7FCB9A' : '#F0A08A') : '#EDF1F6', fw: kind === 'add' ? 600 : 800, labelInk: kind === 'add' ? '#C4CCD6' : '#EDF1F6',
+        go: () => {}, cursor: 'default', tip: '' }; });
+    // ---- répartition ----
+    const A = [['Compte chèque ···412', 1284.16, '#6FA3D9', 'Comptes.dc.html'], ['Livret A ···318', 850, '#7FCB9A', 'Comptes.dc.html'], ['PEA ···055', 413.72, '#5FC4B8', 'Investissement.dc.html'], ['Parts sociales', 25, '#E6C36E', 'Comptes.dc.html'], ['PayPal', 6, '#C9A0DC', 'Comptes.dc.html'], ['Carte ···907 (en-cours)', -43.13, '#F0A08A', 'Comptes.dc.html']];
+    const posT = A.filter((a) => a[1] > 0).reduce((t, a) => t + a[1], 0);
+    const alloc = A.map(([name, v, col, href]) => ({ name, col, href, w: v > 0 ? v / posT * 100 : 0, pct: v > 0 ? Math.round(v / posT * 100) + ' %' : '', value: this.eur(v), ink: v < 0 ? '#F0A08A' : '#EDF1F6' }));
+    const hx = hq ? XD(hq.d) / 10 : 0, mv = (e) => { const r = e.currentTarget.getBoundingClientRect(); set({ h: Math.round(za + Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * span) }); };
+    const xl = [0, 1, 2, 3, 4, 5].map((k) => { const dt = dOf(Math.round(za + span * k / 5)); return daily ? dt.getDate() + ' ' + M[dt.getMonth()] : M[dt.getMonth()] + ' ' + String(dt.getFullYear()).slice(2); });
+    const hp = pts[hmIdx];
+    return { cards, ev, sv, bridge, alloc, xl, wheel, zoomed: za > 0 || zb < DN, resetZoom: () => set({ za: null, zb: null, h: null }),
+      evMove: mv, svMove: mv, leave: () => set({ h: null }), hov: hq !== null, hx, tShift: hq && hx > 65 ? 'calc(-100% - 12px)' : '12px',
+      hDate: hq ? (daily || hq.d !== hp.d ? fmtD(hq.dt) : 'Fin ' + lab(hp.m)) : '',
+      hRows: hq ? [{ k: 'Capital théorique', v: this.eur(hq.net), ink: '#5FC4B8' }, { k: 'Capital réel', v: this.eur(hq.real), ink: '#6FA3D9' }, { k: 'Écart', v: this.eur(hq.net - hq.real, 2, true), ink: '#939CA8' }] : [],
+      hEp: hq ? this.eur(hp.ep, 2, true) + ' (' + lab(hp.m) + ')' : '', hEpInk: hq && hp.ep >= 0 ? '#7FCB9A' : '#F0A08A', hCum: hq ? this.eur(hp.cum - c0, 2, true) : '' };
+  }
+}
+</script>
+</body>
+</html>

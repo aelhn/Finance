@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Finance · Récurrents</title>
+<link rel="stylesheet" href="_moteur/manrope.css">
+<script src="_moteur/react.production.min.js"></script>
+<script src="_moteur/react-dom.production.min.js"></script>
+<script defer src="_moteur/dc-hors-ligne.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#111418}a{color:#6FA3D9}a:hover{color:#A9C9EC}
+.fx *{box-sizing:border-box}.fx button{font:inherit;color:inherit;cursor:pointer}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:999px;color:#D3D9E1;font-size:15px;font-weight:500;text-decoration:none}.nav:hover{background:#171C22;color:#D3D9E1}.nav.on{background:#6FA3D9;color:#0B1420;font-weight:700}
+.pill{border:0;border-radius:999px;background:#1A1E24;font-weight:700;font-size:14px;height:44px;padding:0 18px;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}.pill:hover{background:#222830}.pill.ac{background:#6FA3D9;color:#0B1420;font-weight:800}
+.scroll{overflow-y:auto;flex:1;min-height:0;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#333B46 transparent}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.fx table{width:100%;border-collapse:separate;border-spacing:0;table-layout:auto;font-size:14px}
+.fx th{position:sticky;top:0;background:#1A1E24;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#939CA8;padding:12px 14px;white-space:nowrap}
+.fx td{padding:0 14px;height:52px;border-top:1px solid #222830;white-space:nowrap}.fx .fit{width:1%}.fx .grow{width:100%;max-width:0;overflow:hidden;text-overflow:ellipsis}
+.fx tbody tr:hover td{background:#222830}.fx tbody tr td:first-child{border-radius:12px 0 0 12px}.fx tbody tr td:last-child{border-radius:0 12px 12px 0}.fx tbody tr.off td{color:#6A7380}
+.chip{height:24px;padding:0 10px;border-radius:8px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.day{height:46px;border:0;border-radius:10px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700;color:#C4CCD6}.day:hover{background:#222830}.day.on{background:#1B2633;box-shadow:inset 0 0 0 1px #34506E;color:#EDF1F6}
+.mi{border:0;background:transparent;text-align:left;padding:9px 12px;border-radius:9px;font-size:13px;font-weight:600;white-space:nowrap}.mi:hover{background:#29303A}
+.tg{width:40px;height:22px;border:0;border-radius:99px;position:relative;padding:0}.tg span{position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:#EDF1F6;transition:left .15s}
+.opt{border:0;border-radius:14px;background:#222830;padding:14px 16px;text-align:left;display:flex;flex-direction:column;gap:4px}.opt:hover{background:#29303A}
+.ct{font-size:16px;font-weight:800}
+.dbox{border-radius:16px;background:#171C22;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}.dbox span{font-size:12px;color:#AEB7C2}.dbox strong{font-size:15px}
+.info{width:16px;height:16px;border-radius:50%;background:#2A313B;color:#AEB7C2;font-size:10px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;cursor:help;font-style:normal;flex:0 0 auto}
+</style>
+</helmet>
+<div class="fx" style="display: flex; height: 100vh; min-height: 760px; font-family: Manrope, 'Segoe UI', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: #EDF1F6; background: #111418; user-select: none" onClick="{{closeMenu}}">
+  <aside style="flex: 0 0 248px; background: #0A0C0F; padding: 28px 18px; display: flex; flex-direction: column; gap: 28px">
+    <div style="display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 20px; font-weight: 700"><div style="width: 34px; height: 34px; border-radius: 10px; background: #6FA3D9; color: #0B1420; display: flex; align-items: center; justify-content: center; font-weight: 800">F</div>Finance</div>
+    <nav style="display: flex; flex-direction: column; gap: 4px" aria-label="Navigation">
+      <a class="nav" href="Accueil.dc.html">Accueil</a><a class="nav" href="Main.dc.html">Opérations</a><a class="nav" href="Budget.dc.html">Budget</a><a class="nav on" href="#">Récurrents</a><a class="nav" href="Entreprise.dc.html">Entreprise</a><a class="nav" href="Investissement.dc.html">Investissement</a><a class="nav" href="Capital.dc.html">Capital</a><a class="nav" href="Dettes.dc.html">Dettes et créances</a><a class="nav" href="Comptes.dc.html">Comptes</a>
+    </nav>
+    <div style="margin-top: auto; display: flex; flex-direction: column; gap: 8px">
+      <div class="dbox"><span>Date du jour</span><strong>01/12/2026</strong></div><div class="dbox"><span>Heure</span><strong>18:30</strong></div>
+      <a class="nav" href="Parametres.dc.html">Paramètres</a>
+    </div>
+  </aside>
+
+  <main style="flex: 1 1 auto; min-width: 0; height: 100%; padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+    <div style="display: flex; align-items: center; gap: 16px">
+      <h1 style="margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; line-height: 1">Récurrents</h1>
+      <span style="flex: 1"></span>
+      <button class="pill ac">Nouveau récurrent</button>
+    </div>
+
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px">
+      <template data-sc="for" list="{{cards}}" as="c" hint-placeholder-count="4">
+        <div style="background: {{c.bg}}; border-radius: 22px; padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; box-shadow: {{c.ring}}">
+          <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: {{c.labelInk}}">{{c.label}}</span><template data-sc="if" value="{{c.tip}}" hint-placeholder-val="{{false}}"><span class="info" title="{{c.tip}}" aria-label="{{c.tip}}">i</span></template></div>
+          <div style="display: flex; align-items: baseline; gap: 10px; min-width: 0"><strong style="font-size: 28px; font-weight: 800; white-space: nowrap; letter-spacing: -0.02em">{{c.value}}</strong><span class="ell" style="font-size: 13px; color: #939CA8">{{c.sub}}</span></div>
+        </div>
+      </template>
+    </div>
+
+    <div style="display: flex; gap: 20px; flex: 1; min-height: 0">
+      <section style="flex: 1 1 auto; min-width: 0; background: #1A1E24; border-radius: 24px; padding: 18px 20px 0; display: flex; flex-direction: column; min-height: 0">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 8px"><span class="ct">Modèles récurrents</span><span style="font-size: 12px; color: #939CA8">ajoutés automatiquement à chaque nouveau mois</span></div>
+        <div class="scroll">
+          <table>
+            <thead><tr><th class="fit" style="text-align: center">Jour</th><th class="fit" style="text-align: right">Montant</th><th class="grow" style="text-align: left">Libellé</th><th class="fit" style="text-align: center">Catégorie</th><th class="fit" style="text-align: center">Compte</th><th class="fit" style="text-align: center">Fréquence</th><th class="fit" style="text-align: center">Actif</th></tr></thead>
+            <tbody>
+              <template data-sc="for" list="{{rows}}" as="r" hint-placeholder-count="10">
+                <tr class="{{r.cls}}" onContextMenu="{{r.ctx}}">
+                  <td class="fit" style="text-align: center; color: #C4CCD6; font-weight: 700">{{r.dayLabel}}</td>
+                  <td class="fit" style="text-align: right; font-weight: 800">{{r.amount}}</td>
+                  <td class="grow" title="{{r.label}}" style="font-weight: 700">{{r.label}}</td>
+                  <td class="fit" style="text-align: center"><span class="chip" style="background: {{r.catBg}}; color: {{r.cat2}}"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{r.cat2}}"></span>{{r.cat}}</span></td>
+                  <td class="fit" style="text-align: center; color: #C4CCD6; font-size: 13px">{{r.account}}</td>
+                  <td class="fit" style="text-align: center; color: #939CA8; font-size: 13px">{{r.freq}}</td>
+                  <td class="fit" style="text-align: center"><button class="tg" onClick="{{r.toggle}}" aria-label="{{r.toggleLabel}}" style="background: {{r.tgBg}}"><span style="left: {{r.tgLeft}}"></span></button></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section style="flex: 0 0 420px; background: #1A1E24; border-radius: 24px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-height: 0">
+        <span class="ct">Jours de prélèvement</span>
+        <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; text-align: center; font-size: 11px; font-weight: 800; color: #6A7380">
+                    <template data-sc="for" list="{{cal}}" as="d" hint-placeholder-count="35">
+            <button class="{{d.cls}}" onClick="{{d.pick}}" style="visibility: {{d.vis}}" aria-label="{{d.aria}}"><span>{{d.n}}</span><span style="height: 6px; display: flex; gap: 3px"><template data-sc="for" list="{{d.dots}}" as="c" hint-placeholder-count="1"><span style="width: 6px; height: 6px; border-radius: 50%; background: {{c}}"></span></template></span></button>
+          </template>
+        </div>
+        <div style="height: 1px; background: #29303A"></div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between"><strong style="font-size: 14px">{{dayTitle}}</strong><span style="font-size: 12px; color: #939CA8">{{dayTotal}}</span></div>
+        <div class="scroll" style="display: flex; flex-direction: column; gap: 4px">
+          <template data-sc="for" list="{{dayItems}}" as="i" hint-placeholder-count="2">
+            <div style="display: grid; grid-template-columns: 8px minmax(0, 1fr) auto; align-items: center; gap: 10px; height: 40px; padding: 0 10px; border-radius: 10px; background: #20252C; font-size: 13px" onContextMenu="{{i.ctx}}">
+              <span style="width: 8px; height: 8px; border-radius: 50%; background: {{i.color}}"></span><span class="ell" style="font-weight: 700">{{i.label}}</span><strong>{{i.amount}}</strong>
+            </div>
+          </template>
+          <template data-sc="if" value="{{dayEmpty}}" hint-placeholder-val="{{false}}"><span style="font-size: 13px; color: #6A7380; padding: 6px 2px">Aucun prélèvement ce jour-là</span></template>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <template data-sc="if" value="{{menuOpen}}" hint-placeholder-val="{{false}}">
+    <div role="menu" style="position: fixed; z-index: 30; left: {{menuX}}px; top: {{menuY}}px; background: #1A1E24; border: 1px solid #333B46; border-radius: 14px; padding: 6px; box-shadow: 0 16px 40px rgba(0,0,0,.4); display: flex; flex-direction: column; min-width: 240px">
+      <button class="mi" onClick="{{closeMenu}}">Modifier…</button>
+      <button class="mi" onClick="{{mPause}}">{{pauseLabel}}</button>
+      <button class="mi" onClick="{{closeMenu}}">Dupliquer</button>
+      <div style="height: 1px; background: #29303A; margin: 4px 6px"></div>
+      <button class="mi" onClick="{{mDelete}}" style="color: #F0A08A">Supprimer…</button>
+    </div>
+  </template>
+
+  <template data-sc="if" value="{{delOpen}}" hint-placeholder-val="{{false}}">
+    <div style="position: fixed; inset: 0; z-index: 40; background: rgba(5,7,10,.62); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center">
+      <div role="dialog" aria-modal="true" aria-label="Supprimer un récurrent" style="width: 500px; background: #1A1E24; border-radius: 24px; padding: 26px 28px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 30px 80px rgba(0,0,0,.5)">
+        <div style="display: flex; align-items: center; gap: 10px"><strong style="font-size: 20px; font-weight: 800">Supprimer « {{delName}} » ?</strong><span class="info" title="Il ne sera plus ajouté aux prochains mois ; les opérations déjà créées restent.">i</span></div>
+        <div style="display: flex; justify-content: flex-end; gap: 10px"><button class="pill" onClick="{{delCancel}}" style="background: #222830">Annuler</button><button class="pill" onClick="{{delAll}}" style="background: #3A2420; color: #F0A08A">Supprimer le modèle</button></div>
+      </div>
+    </div>
+  </template>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1920,"height":1080}}'>
+class Component extends DCLogic {
+  constructor(p) {
+    super(p);
+    this.state = { day: 5, menu: null, del: null, skip: {}, paused: {}, removed: {},
+      items: [
+        { id: 1, day: 5, label: 'Loyer / électricité', amount: 54250, cat: 'Charges', account: 'Chèque ···412', freq: 'Mensuel' },
+        { id: 2, day: 5, label: 'Basic Fit', amount: 2499, cat: 'Abonnements', account: 'Chèque ···412', freq: 'Mensuel' },
+        { id: 3, day: 10, label: 'Assurance habitation', amount: 1250, cat: 'Charges', account: 'Chèque ···412', freq: 'Mensuel' },
+        { id: 4, day: 12, label: 'Spotify', amount: 1112, cat: 'Abonnements', account: 'Carte ···907', freq: 'Mensuel' },
+        { id: 5, day: 18, label: 'Chat GPT', amount: 2033, cat: 'Abonnements', account: 'Carte ···907', freq: 'Mensuel' },
+        { id: 6, day: 27, label: 'Patreon', amount: 600, cat: 'Abonnements', account: 'PayPal', freq: 'Mensuel' },
+        { id: 7, day: 28, label: 'Claude', amount: 2160, cat: 'Abonnements', account: 'Carte ···907', freq: 'Mensuel' },
+        { id: 8, day: 30, label: 'Assurance voiture', amount: 2494, cat: 'Charges', account: 'Chèque ···412', freq: 'Mensuel' },
+        { id: 9, day: 30, label: 'Free mobile', amount: 1599, cat: 'Abonnements', account: 'Chèque ···412', freq: 'Mensuel' },
+        { id: 10, day: 14, label: 'Amazon Prime', amount: 6990, cat: 'Abonnements', account: 'Carte ···907', freq: 'Annuel · mars', yearly: true },
+        { id: 11, day: 2, label: 'Nom de domaine', amount: 1199, cat: 'Abonnements', account: 'Carte ···907', freq: 'Annuel · sept.', yearly: true },
+        { id: 12, day: 15, label: 'Eau', amount: 4500, cat: 'Charges', account: 'Chèque ···412', freq: 'Trimestriel · janv. avr. juil. oct.', quarterly: true }
+      ] };
+    this.colors = { 'Charges': '#E0B07A', 'Abonnements': '#8FB0E8' };
+  }
+  fmt(c) { return (c / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €'; }
+  renderVals() {
+    const st = this.state, set = (p) => this.setState(p), today = 1;
+    const live = st.items.filter((i) => !st.removed[i.id]);
+    const act = live.filter((i) => !st.paused[i.id]);
+    const perMonth = (i) => i.yearly ? i.amount / 12 : i.quarterly ? i.amount / 3 : i.amount;
+    const rows = live.slice().sort((a, b) => ((a.yearly || a.quarterly) ? 1 : 0) - ((b.yearly || b.quarterly) ? 1 : 0) || a.day - b.day).map((i) => {
+      const c = this.colors[i.cat] || '#939CA8', on = !st.paused[i.id];
+      return { ...i, dayLabel: 'le ' + i.day, amount: '− ' + this.fmt(i.amount), catBg: c + '29', cat2: c, cls: on ? '' : 'off',
+        tgBg: on ? '#6FA3D9' : '#333B46', tgLeft: on ? '21px' : '3px', toggleLabel: on ? 'Désactiver' : 'Activer',
+        toggle: (e) => { e.stopPropagation(); set({ paused: { ...st.paused, [i.id]: on } }); },
+        ctx: (e) => { e.preventDefault(); e.stopPropagation(); set({ menu: { id: i.id, x: e.clientX, y: e.clientY } }); } };
+    });
+    const monthly = act.filter((i) => !i.yearly && !i.quarterly).reduce((a, i) => a + i.amount, 0), other = act.filter((i) => i.yearly || i.quarterly);
+    const year = act.reduce((a, i) => a + (i.yearly ? i.amount : i.quarterly ? i.amount * 4 : i.amount * 12), 0);
+    const cards = [
+      { label: 'Chaque mois', value: this.fmt(monthly), sub: act.filter((i) => !i.yearly && !i.quarterly).length + ' récurrents mensuels', bg: '#1B2633', ring: 'inset 0 0 0 1px #34506E', labelInk: '#A9C9EC' },
+      { label: 'Actifs', value: String(act.length), sub: (live.length - act.length) + ' désactivé' + (live.length - act.length > 1 ? 's' : ''), bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' },
+      { label: 'Annuels et trimestriels', value: this.fmt(other.reduce((a, i) => a + i.amount, 0)), sub: 'soit ' + this.fmt(Math.round(other.reduce((a, i) => a + perMonth(i), 0))) + ' / mois', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' },
+      { label: 'Coût sur un an', value: this.fmt(year), sub: 'récurrents actifs', bg: '#1A1E24', ring: 'none', labelInk: '#939CA8' }
+    ];
+    const cal = [];
+    for (let d = 1; d <= 31; d++) {
+      const its = act.filter((i) => i.day === d);
+      cal.push({ n: d, cls: 'day' + (st.day === d ? ' on' : ''), vis: 'visible', aria: 'Le ' + d, dots: its.slice(0, 3).map((i) => this.colors[i.cat]), pick: (e) => { e.stopPropagation(); set({ day: d }); } });
+    }
+    const its = act.filter((i) => i.day === st.day);
+    const dayItems = its.map((i) => ({ label: i.label + (i.yearly || i.quarterly ? ' · ' + i.freq.split(' · ')[0].toLowerCase() : ''), amount: '− ' + this.fmt(i.amount), color: this.colors[i.cat], ctx: (e) => { e.preventDefault(); e.stopPropagation(); set({ menu: { id: i.id, x: e.clientX, y: e.clientY } }); } }));
+    const menuItem = st.menu && st.items.find((i) => i.id === st.menu.id);
+    const delItem = st.del && st.items.find((i) => i.id === st.del);
+    return {
+      cards, rows, cal, dayItems, dayEmpty: its.length === 0,
+      dayTitle: 'Le ' + st.day + ' de chaque mois', dayTotal: its.length ? '− ' + this.fmt(its.reduce((a, i) => a + i.amount, 0)) : '',
+      menuOpen: !!st.menu, menuX: st.menu ? st.menu.x : 0, menuY: st.menu ? st.menu.y : 0,
+      pauseLabel: menuItem && st.paused[menuItem.id] ? 'Activer' : 'Désactiver',
+      closeMenu: () => { if (st.menu) set({ menu: null }); },
+      mPause: (e) => { e.stopPropagation(); if (menuItem) set({ menu: null, paused: { ...st.paused, [menuItem.id]: !st.paused[menuItem.id] } }); },
+      mDelete: (e) => { e.stopPropagation(); if (menuItem) set({ menu: null, del: menuItem.id }); },
+      delOpen: !!delItem, delName: delItem ? delItem.label : '',
+      delOne: () => set({ del: null, skip: { ...st.skip, [st.del]: true } }),
+      delFollowing: () => set({ del: null, paused: { ...st.paused, [st.del]: true } }),
+      delAll: () => set({ del: null, removed: { ...st.removed, [st.del]: true } }),
+      delCancel: () => set({ del: null })
+    };
+  }
+}
+</script>
+</body>
+</html>
