@@ -1,5 +1,5 @@
 // Composants partagés entre les écrans (repris de Workflow, adaptés à la DA Finance).
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react'
 
@@ -97,4 +97,49 @@ export function ContextMenu({ x, y, items, onClose }: { x: number; y: number; it
         <button key={i} type="button" role="menuitem" className={it.danger ? 'mi danger' : 'mi'} onClick={() => { onClose(); it.onClick() }}>{it.label}</button>
       ))}
     </div>, document.body)
+}
+
+/** Squelette d'une page (titre, 4 cartes, zone principale) : blocs gris au reflet qui glisse (ECRANS.md 0, Animations). */
+export const Skeleton = () => (
+  <div style={{ display: 'contents' }} aria-busy="true" aria-label="Chargement">
+    <div className="skel" style={{ height: 44, width: 320, borderRadius: 14, flex: 'none' }} />
+    <div className="cards">{[0, 1, 2, 3].map((i) => <div key={i} className="skel" style={{ height: 92, borderRadius: 22 }} />)}</div>
+    <div style={{ flex: 1, minHeight: 0, display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 480px', gap: 20 }}><div className="skel" /><div className="skel" /></div>
+  </div>
+)
+
+/** Squelette d'abord, puis la page (et ses calculs) juste après, ses blocs arrivant l'un après l'autre.
+ *  Remonté à chaque page et à chaque mois (clé posée par l'appelant). */
+export function Deferred({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false)
+  useEffect(() => { const t = setTimeout(() => setReady(true), 180); return () => clearTimeout(t) }, [])
+  return ready ? <div className="enter" style={{ display: 'contents' }}>{children}</div> : <Skeleton />
+}
+
+/** Montant d'une carte qui défile de 0 jusqu'à sa valeur à l'arrivée (0,7 s, au format final) ; ensuite, les changements
+ *  s'affichent directement. Seuls les textes en € ou en % défilent (pas une date). */
+export function CountUp({ text }: { text: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  const played = useRef(false)
+  useLayoutEffect(() => {
+    const el = ref.current!
+    const m = /\d[\d\s]*(?:,\d+)?/.exec(text)
+    if (played.current || !m || !/[€%]/.test(text) || matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = text; return }
+    const decimals = m[0].split(',')[1]?.length ?? 0
+    const target = Number(m[0].replace(/\s/g, '').replace(',', '.'))
+    const nf = new Intl.NumberFormat('fr-FR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+    const at = (v: number) => `${text.slice(0, m.index)}${nf.format(v)}${text.slice(m.index + m[0].length)}`
+    const start = performance.now()
+    let raf = 0
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 700)
+      el.textContent = k < 1 ? at(target * (1 - (1 - k) ** 3)) : text
+      if (k < 1) raf = requestAnimationFrame(step)
+      else played.current = true // pas avant la fin : un démontage en cours de route (StrictMode) rejoue l'animation
+    }
+    el.textContent = at(0)
+    raf = requestAnimationFrame(step)
+    return () => { cancelAnimationFrame(raf); el.textContent = text }
+  }, [text])
+  return <span ref={ref} />
 }

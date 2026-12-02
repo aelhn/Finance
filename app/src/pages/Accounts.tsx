@@ -8,7 +8,7 @@ import { formatCents, signedCents } from '../data/money'
 import { isoDay } from '../data/demo'
 import type { Account, Data } from '../data/schema'
 import { TimeChart, resetZoom } from '../Chart'
-import { ContextMenu, Info, MONTH_NAMES } from '../ui'
+import { ContextMenu, CountUp, Info, MONTH_NAMES } from '../ui'
 import { AccountDialog, AdjustDialog } from './AccountDialogs'
 import ImportDialog from './ImportDialog'
 
@@ -78,7 +78,7 @@ export default function Accounts() {
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}{c.tip && <Info text={c.tip} />}</div>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, minWidth: 0 }}>
-              <strong style={{ color: c.color }}>{c.value}</strong>
+              <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>
               {c.sub && <span className="ell" title={c.sub} style={{ fontSize: 13, color: 'var(--muted)' }}>{c.sub}</span>}
             </div>
           </div>

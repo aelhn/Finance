@@ -5,7 +5,7 @@ import { useStore } from '../data/store'
 import { debtItems, movements, nextInstallment, schedule, type Item, type Row } from '../data/debts'
 import { formatCents, signedCents } from '../data/money'
 import { isoDay } from '../data/demo'
-import { ContextMenu, Info, type MenuItem } from '../ui'
+import { ContextMenu, CountUp, Info, type MenuItem } from '../ui'
 import { AccountDialog } from './AccountDialogs'
 import ImportDialog from './ImportDialog'
 import OperationDialog from './OperationDialog'
@@ -83,7 +83,7 @@ export default function Debts() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}<Info text={c.tip} /></div>
-            <strong style={{ color: c.color }}>{c.value}</strong>
+            <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>
           </div>
         ))}
       </div>

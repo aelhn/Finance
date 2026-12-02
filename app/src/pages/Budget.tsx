@@ -6,7 +6,7 @@ import { average3, budgetSummary, copyEnvelopes, setEnvelope } from '../data/bud
 import { editCents, formatCents, parseAmount, signedCents } from '../data/money'
 import { MONTHS_SHORT } from '../data/recurrings'
 import { currentMonth, useNav } from '../nav'
-import { Info, MONTH_NAMES, MonthPicker, shiftMonth } from '../ui'
+import { CountUp, Info, MONTH_NAMES, MonthPicker, shiftMonth } from '../ui'
 
 const monthName = (m: string) => MONTH_NAMES[Number(m.slice(5)) - 1].toLowerCase()
 const short = (m: string) => MONTHS_SHORT[Number(m.slice(5)) - 1]
@@ -54,7 +54,7 @@ export default function Budget() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}<Info text={c.tip} /></div>
-            <strong style={{ color: c.color }}>{c.value}</strong>
+            <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>
           </div>
         ))}
       </div>

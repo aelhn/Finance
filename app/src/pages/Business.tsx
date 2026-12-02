@@ -7,7 +7,7 @@ import { editCents, formatCents, parseAmount } from '../data/money'
 import { isoDay } from '../data/demo'
 import type { Sale } from '../data/schema'
 import { MonthBars } from '../Chart'
-import { ContextMenu, Info, YearPicker, useStored } from '../ui'
+import { ContextMenu, CountUp, Info, YearPicker, useStored } from '../ui'
 import { InvoiceDialog, SaleDialog, UrssafDialog } from './BusinessDialogs'
 import { isTransit } from './Accounts'
 
@@ -74,7 +74,7 @@ export default function Business() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}<Info text={c.tip} /></div>
-            <strong style={{ color: c.color }}>{c.value}</strong>
+            <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>
           </div>
         ))}
       </div>

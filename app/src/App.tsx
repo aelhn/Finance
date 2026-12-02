@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useStore } from './data/store'
 import { useNav, type Page } from './nav'
 import PendingBell from './Pending'
+import { Deferred, Skeleton } from './ui'
 import { fetchQuotes } from './data/quotes'
 import { isoDay } from './data/demo'
 
@@ -13,6 +14,7 @@ const Budget = lazy(() => import('./pages/Budget'))
 const Debts = lazy(() => import('./pages/Debts'))
 const Business = lazy(() => import('./pages/Business'))
 const Invest = lazy(() => import('./pages/Invest'))
+const Capital = lazy(() => import('./pages/Capital'))
 
 const NAV: { id: Page; label: string }[] = [
   { id: 'accueil', label: 'Accueil' }, { id: 'operations', label: 'Opérations' }, { id: 'budget', label: 'Budget' },
@@ -36,7 +38,7 @@ const Logo = () => (
 
 export default function App() {
   const { data, error, filePath, load } = useStore()
-  const { page, go } = useNav()
+  const { page, month, go } = useNav()
   const now = useNow()
   useEffect(() => { load() }, [load])
   // Cours et indices : une fois par lancement (réglage) ; un indice déjà calculé dans la journée n'est pas redemandé.
@@ -74,8 +76,10 @@ export default function App() {
           </div>
         )}
         {data && (
-          <Suspense fallback={null}>
-            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : page === 'investissement' ? <Invest /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+          <Suspense fallback={<Skeleton />}>
+            <Deferred key={page === 'operations' ? page : `${page} ${month}`}>
+            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : page === 'investissement' ? <Invest /> : page === 'capital' ? <Capital /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+            </Deferred>
           </Suspense>
         )}
       </main>

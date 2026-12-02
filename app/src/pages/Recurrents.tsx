@@ -6,7 +6,7 @@ import { formatCents, signedCents } from '../data/money'
 import { frequencyLabel, recurringStats } from '../data/recurrings'
 import { fold } from '../data/edit'
 import type { Recurring } from '../data/schema'
-import { ContextMenu, Info, useStored, type MenuItem } from '../ui'
+import { ContextMenu, CountUp, Info, useStored, type MenuItem } from '../ui'
 import { accountShort } from './Operations'
 import RecurringDialog from './RecurringDialog'
 
@@ -106,7 +106,7 @@ export default function Recurrents() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}<Info text={c.tip} /></div>
-            <strong>{c.value}</strong>
+            <strong><CountUp text={c.value} /></strong>
           </div>
         ))}
       </div>

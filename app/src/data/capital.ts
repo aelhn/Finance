@@ -106,3 +106,32 @@ export function capital(d: Data, date: string) {
   c.theoreticalCents = c.realCents + c.investmentsCents - c.taxCents + c.sharesCents + c.owedToMeCents - c.iOweCents
   return c
 }
+
+/** Capitaux jour par jour (écran Capital) : même calcul que capital(), en une passe par compte (soldes cumulés) ; seuls
+ *  les placements sont recalculés chaque jour (cours, impôts). */
+export function capitalSeries(d: Data, from: string, to: string) {
+  const days: string[] = []
+  for (let day = from; day <= to; day = nextDay(day)) days.push(day)
+  const real = days.map(() => 0), theoretical = days.map(() => 0)
+  const deduct = d.settings.tax.deductFromTheoretical
+  for (const a of d.accounts) {
+    if (a.type === 'investment') {
+      days.forEach((day, i) => {
+        if (a.openingDate > day) return
+        const inv = investment(d, a, day)
+        theoretical[i] += inv.valueCents - (deduct ? inv.taxCents : 0)
+      })
+      continue
+    }
+    const series = balanceSeries(d, a, from, to)
+    series.forEach(([day, b], i) => {
+      if (a.openingDate > day) return
+      if (a.type === 'checking' || a.type === 'card_deferred' || a.type === 'savings') { real[i] += b; theoretical[i] += b }
+      else theoretical[i] += b // parts sociales, Tricount, prêts : signés (positif = on me doit)
+    })
+  }
+  for (const debt of d.debts.filter((x) => x.kind === 'installments')) {
+    days.forEach((day, i) => { if (debt.startDate <= day) theoretical[i] -= installmentsStatus(debt, d, day).remainingCents })
+  }
+  return { days, real, theoretical }
+}

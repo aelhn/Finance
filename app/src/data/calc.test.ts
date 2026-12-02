@@ -1,6 +1,6 @@
 // Les cas piégeux du cahier (4.3, 4.4, 4.6, 4.7, 6.3), sur de petites données inventées aux montants faciles à vérifier.
 import { describe, expect, it } from 'vitest'
-import { balance, balanceSeries, capital, investment, priceAt } from './capital'
+import { balance, balanceSeries, capital, capitalSeries, investment, priceAt } from './capital'
 import { budgetMonth, installmentsStatus, monthStats } from './ops'
 import { defaultData, uid, type Account, type Data, type Operation } from './schema'
 
@@ -192,5 +192,17 @@ describe('courbes de solde', () => {
     w.d.trades.push({ id: uid(), date: '2026-11-02', assetId: asset.id, side: 'buy', quantity: 10, unitPrice: 10, feesCents: 0 })
     w.d.prices.push({ assetId: asset.id, date: '2026-11-03', close: 11, source: 'api' })
     expect(balanceSeries(w.d, account, '2026-11-01', '2026-11-03').map(([, v]) => v)).toEqual([10000, 10000, 11000])
+  })
+})
+
+describe('capitaux jour par jour', () => {
+  it('retombent chaque jour sur capital() (réel et théorique)', async () => {
+    const { demoData } = await import('./demo')
+    const d = demoData(new Date(2026, 10, 30))
+    const s = capitalSeries(d, '2026-05-01', '2026-11-30')
+    for (const day of ['2026-05-01', '2026-07-19', '2026-09-30', '2026-11-30']) {
+      const i = s.days.indexOf(day), c = capital(d, day)
+      expect([s.real[i], s.theoretical[i]]).toEqual([c.realCents, c.theoreticalCents])
+    }
   })
 })

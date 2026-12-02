@@ -192,3 +192,23 @@ table.t tbody:first-of-type tr.grp td { border-top: 0; }
 .dot.on { width: 22px; background: var(--accent); }
 .scen { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 10px; background: var(--card-2); font-size: 14px; cursor: pointer; }
 .scen input { accent-color: var(--accent); }
+
+/* Arrivée des pages (repris de Workflow) : squelette au reflet qui glisse, puis blocs en fondu montant l'un après l'autre,
+   lignes de tableau de même. */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes shimmer { from { background-position: -400px 0; } to { background-position: 400px 0; } }
+.skel { border-radius: 24px; background: linear-gradient(90deg, var(--card) 0%, var(--card-2) 50%, var(--card) 100%); background-size: 800px 100%; animation: shimmer 1.2s linear infinite; }
+.enter > *, .enter .cards > *, .enter table.t tbody tr { animation: rise .38s cubic-bezier(.2,.7,.2,1) both; }
+.enter > *:nth-child(2), .enter .cards > *:nth-child(1) { animation-delay: .04s; }
+.enter > *:nth-child(3), .enter .cards > *:nth-child(2) { animation-delay: .08s; }
+.enter > *:nth-child(4), .enter .cards > *:nth-child(3) { animation-delay: .12s; }
+.enter > *:nth-child(n+5), .enter .cards > *:nth-child(4) { animation-delay: .16s; }
+.enter table.t tbody tr:nth-child(1) { animation-delay: .14s; } .enter table.t tbody tr:nth-child(2) { animation-delay: .17s; }
+.enter table.t tbody tr:nth-child(3) { animation-delay: .2s; } .enter table.t tbody tr:nth-child(4) { animation-delay: .23s; }
+.enter table.t tbody tr:nth-child(5) { animation-delay: .26s; } .enter table.t tbody tr:nth-child(6) { animation-delay: .29s; }
+.enter table.t tbody tr:nth-child(7) { animation-delay: .32s; } .enter table.t tbody tr:nth-child(n+8) { animation-delay: .35s; }
+@media (prefers-reduced-motion: reduce) { .skel, .enter > *, .enter .cards > *, .enter table.t tbody tr { animation: none !important; } }
+/* Barres hors graphes (cascade, répartition) : elles poussent depuis la gauche. */
+@keyframes barx { from { transform: scaleX(0); } }
+.barx { transform-origin: left center; animation: barx .6s cubic-bezier(.2,.7,.2,1) .15s both; }
+@media (prefers-reduced-motion: reduce) { .barx, .bar > span { animation: none !important; } }

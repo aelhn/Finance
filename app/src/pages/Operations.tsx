@@ -7,7 +7,7 @@ import { formatCents, signedCents } from '../data/money'
 import { monthStats, myAmount, budgetMonth } from '../data/ops'
 import type { Account, Data, Operation } from '../data/schema'
 import { currentMonth, useNav } from '../nav'
-import { ContextMenu, Info, MonthPicker, Select, monthLabel, shiftMonth, useStored, type MenuItem } from '../ui'
+import { ContextMenu, CountUp, Info, MonthPicker, Select, monthLabel, shiftMonth, useStored, type MenuItem } from '../ui'
 import OperationDialog, { type DialogMode } from './OperationDialog'
 import ImportDialog from './ImportDialog'
 
@@ -173,7 +173,7 @@ export default function Operations() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}{c.tip && <Info text={c.tip} />}</div>
-            {loading ? <div className="sk" style={{ height: 30, width: '60%' }} /> : <strong style={{ color: c.color }}>{c.value}</strong>}
+            {loading ? <div className="sk" style={{ height: 30, width: '60%' }} /> : <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>}
           </div>
         ))}
       </div>

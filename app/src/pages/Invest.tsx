@@ -9,7 +9,7 @@ import { editCents, formatCents, parseAmount, signedCents } from '../data/money'
 import { isoDay } from '../data/demo'
 import type { Account, Data } from '../data/schema'
 import { MultiChart, type Curve } from '../Chart'
-import { ContextMenu, Info, Select, useStored } from '../ui'
+import { ContextMenu, CountUp, Info, Select, useStored } from '../ui'
 import { PriceDialog, TradeDialog } from './InvestDialogs'
 
 const PAIRS: [string, string][] = [['#5FC4B8', '#6FA3D9'], ['#F0A060', '#F0A08A'], ['#C9A0DC', '#B39DDB'], ['#E6C36E', '#E0B07A']]
@@ -82,7 +82,7 @@ export default function Invest() {
         {cards.map((c) => (
           <div key={c.label} className={c.hl ? 'card hl' : 'card'}>
             <div className="lbl">{c.label}{c.tip && <Info text={c.tip} />}</div>
-            <strong style={{ color: c.color }}>{c.value}</strong>
+            <strong style={{ color: c.color }}><CountUp text={c.value} /></strong>
           </div>
         ))}
       </div>
