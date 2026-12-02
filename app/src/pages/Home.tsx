@@ -124,7 +124,7 @@ function useWidget(w: W, d: Data, today: string): Body | null {
         return {
           title: NAMES[w], page: 'capital', hl: w === 'real',
           tip: `${w === 'real' ? 'Comptes courants, carte à débit différé (en-cours déduit) et épargne disponible.' : 'Capital réel + placements nets d’impôts + parts sociales + ce qu’on me doit − ce que je dois.'} Variation sur un mois : ${euros(delta)}.`,
-          content: big(now[key], <Chip text={euros(delta)} tone={delta >= 0 ? 'green' : 'orange'} />, w === 'real' ? 'var(--accent)' : undefined),
+          content: big(now[key], delta !== 0 && <Chip text={euros(delta)} tone={delta > 0 ? 'green' : 'orange'} />, w === 'real' ? 'var(--accent)' : undefined),
         }
       }
       case 'month': {
@@ -177,7 +177,7 @@ function useWidget(w: W, d: Data, today: string): Body | null {
           content: <>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
               <strong style={{ fontSize: 28, fontWeight: 800 }}><CountUp text={formatCents(s.theoretical.at(-1)!)} /></strong>
-              <Chip text={`${euros(delta)} depuis ${abbr(start.slice(0, 7))} ${start.slice(2, 4)}`} tone={delta >= 0 ? 'green' : 'orange'} />
+              {delta !== 0 && <Chip text={`${euros(delta)} depuis ${abbr(start.slice(0, 7))} ${start.slice(2, 4)}`} tone={delta > 0 ? 'green' : 'orange'} />}
             </div>
             <div style={{ flex: 1, minHeight: 0 }}>
               <MultiChart curves={[{ name: 'Capital théorique', color: '#5FC4B8', points: pts(s.theoretical) }, { name: 'Capital réel', color: '#6FA3D9', points: pts(s.real) }]} />
@@ -247,7 +247,7 @@ function useWidget(w: W, d: Data, today: string): Body | null {
           content: <>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
               <strong style={{ fontSize: 28, fontWeight: 800 }}><CountUp text={formatCents(inv.valueCents)} /></strong>
-              <Chip text={`${pct >= 0 ? '+' : String.fromCharCode(0x2212)}${Math.abs(pct * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`} tone={pct >= 0 ? 'green' : 'orange'} />
+              {Math.round(pct * 1000) !== 0 && <Chip text={`${pct >= 0 ? '+' : String.fromCharCode(0x2212)}${Math.abs(pct * 100).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} %`} tone={pct > 0 ? 'green' : 'orange'} />}
             </div>
             <div style={{ flex: 1, minHeight: 0 }}>
               <MultiChart zoom={false} curves={[{ name: 'Valeur', color: '#5FC4B8', points: pts(s.total) }, { name: 'Versé', color: '#5FC4B8', points: pts(s.deposits), dashed: true, step: true }]} />
