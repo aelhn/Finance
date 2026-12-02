@@ -212,3 +212,8 @@ table.t tbody:first-of-type tr.grp td { border-top: 0; }
 @keyframes barx { from { transform: scaleX(0); } }
 .barx { transform-origin: left center; animation: barx .6s cubic-bezier(.2,.7,.2,1) .15s both; }
 @media (prefers-reduced-motion: reduce) { .barx, .bar > span { animation: none !important; } }
+/* Accueil : barres verticales (épargne par mois) qui poussent depuis la ligne du zéro. */
+@keyframes bary { from { transform: scaleY(0); } }
+.bary { transform-origin: bottom center; animation: bary .6s cubic-bezier(.2,.7,.2,1) .15s both; }
+.bary.neg { transform-origin: top center; }
+@media (prefers-reduced-motion: reduce) { .bary { animation: none !important; } }

@@ -15,6 +15,7 @@ const Debts = lazy(() => import('./pages/Debts'))
 const Business = lazy(() => import('./pages/Business'))
 const Invest = lazy(() => import('./pages/Invest'))
 const Capital = lazy(() => import('./pages/Capital'))
+const Home = lazy(() => import('./pages/Home'))
 
 const NAV: { id: Page; label: string }[] = [
   { id: 'accueil', label: 'Accueil' }, { id: 'operations', label: 'Opérations' }, { id: 'budget', label: 'Budget' },
@@ -78,7 +79,7 @@ export default function App() {
         {data && (
           <Suspense fallback={<Skeleton />}>
             <Deferred key={page === 'operations' ? page : `${page} ${month}`}>
-            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : page === 'investissement' ? <Invest /> : page === 'capital' ? <Capital /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+            {page === 'accueil' ? <Home /> : page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : page === 'investissement' ? <Invest /> : page === 'capital' ? <Capital /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
             </Deferred>
           </Suspense>
         )}

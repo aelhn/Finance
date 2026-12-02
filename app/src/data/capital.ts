@@ -135,3 +135,11 @@ export function capitalSeries(d: Data, from: string, to: string) {
   }
   return { days, real, theoretical }
 }
+
+/** Où est l'argent à une date : chaque compte qui compte dans le capital (hors Tricount et prêts, vus dans Dettes), du plus
+ *  gros au plus petit ; placements au cours du jour. Écrans Capital et Accueil. */
+export function accountValues(d: Data, date: string) {
+  return d.accounts.filter((a) => !a.archived && a.openingDate <= date && a.type !== 'shared' && a.type !== 'debt')
+    .map((a) => ({ a, cents: a.type === 'investment' ? investment(d, a, date).valueCents : balance(d, a.id, date) }))
+    .sort((x, y) => y.cents - x.cents)
+}

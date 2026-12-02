@@ -13,7 +13,7 @@ export const useNav = create<{
   go: (page: Page) => void; setMonth: (m: string) => void
   openOp: (id: string, month: string, complete: boolean) => void; clearFocus: () => void
 }>((set) => ({
-  page: (q.get('page') as Page) ?? (localStorage.getItem('fin-page') as Page) ?? 'operations',
+  page: (q.get('page') as Page) ?? (localStorage.getItem('fin-page') as Page) ?? 'accueil',
   month: q.get('month') ?? currentMonth(), // mois affiché, partagé entre Opérations et Budget
   focusOp: null,
   go: (page) => { localStorage.setItem('fin-page', page); set({ page }) },

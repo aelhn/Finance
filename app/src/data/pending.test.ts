@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { payUrssaf, periodOf } from './business'
-import { pendingItems } from './pending'
+import { pendingItems, pendingKey } from './pending'
 import { defaultData, uid, type Data, type Operation } from './schema'
 
 function world() {
@@ -43,5 +43,30 @@ describe('éléments en attente', () => {
     d.assets.push({ id: 'etf', name: 'ETF', kind: 'etf', accountId: 'pea' })
     d.trades.push({ id: 'b', date: '2026-11-19', assetId: 'etf', side: 'buy', quantity: 17, unitPrice: 5.8, feesCents: 0 })
     expect(pendingItems(d, '2026-11-20')).toEqual([]) // reste 1,40 € : sous le seuil
+  })
+
+  it('versement visé du mois pas encore fait, Tricount à solder', () => {
+    const { d, op } = world()
+    d.accounts.push({ id: 'pea', name: 'PEA', type: 'investment', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false },
+      { id: 'tc', name: 'Tricount Maison', type: 'shared', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
+    d.assets.push({ id: 'etf', name: 'ETF', kind: 'etf', accountId: 'pea', monthlyTargetCents: 10000 })
+    op({ amountCents: -4000, shareAccountId: 'tc', shareCents: 2000 })
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([
+      { kind: 'deposit', label: 'Versement PEA de novembre', amountCents: 10000 },
+      { kind: 'tricount', label: 'Tricount Maison à récupérer', amountCents: 2000 },
+    ])
+    d.operations.push({ id: 'in', date: '2026-11-05', accountId: 'pea', kind: 'transfer', amountCents: 10000, label: 'v', volet: 'invest', status: 'done', source: 'manual', transferId: 'T' })
+    d.trades.push({ id: 'b', date: '2026-11-06', assetId: 'etf', side: 'buy', quantity: 1, unitPrice: 99, feesCents: 0 })
+    expect(pendingItems(d, '2026-11-20').map((p) => p.kind)).toEqual(['tricount'])
+  })
+
+  it('clé de retrait : stable tant que rien ne change, nouvelle si le montant change', () => {
+    const { d, op } = world()
+    d.accounts.push({ id: 'tc', name: 'Tricount Maison', type: 'shared', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
+    op({ amountCents: -4000, shareAccountId: 'tc', shareCents: 2000 })
+    const before = pendingItems(d, '2026-11-20').map(pendingKey)
+    expect(pendingItems(d, '2026-11-21').map(pendingKey)).toEqual(before)
+    op({ amountCents: -1000, shareAccountId: 'tc', shareCents: 500 })
+    expect(pendingItems(d, '2026-11-21').map(pendingKey)).not.toEqual(before)
   })
 })

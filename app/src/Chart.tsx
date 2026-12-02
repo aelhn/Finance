@@ -132,7 +132,7 @@ export function MultiChart({ curves, mark, zoom = true }: { curves: Curve[]; mar
       grid: { left: 56, right: 8, top: 26, bottom: 24, outerBoundsMode: 'none' },
       xAxis: { type: 'time', min: first, max: last, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false },
         axisLabel: { color: '#939CA8', fontSize: 11, fontFamily: 'Manrope Variable', hideOverlap: true, alignMinLabel: 'left', alignMaxLabel: 'right',
-          formatter: (v: number) => fr(iso(v), span > 400 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) } },
+          formatter: (v: number) => fr(iso(v), span > 120 ? { month: 'short', year: '2-digit' } : { day: 'numeric', month: 'short' }) } },
       yAxis: { type: 'value', axisLabel: { color: '#939CA8', fontSize: 10, fontFamily: 'Manrope Variable', formatter: (v: number) => `${Math.round(v).toLocaleString('fr-FR')} €` },
         splitLine: { lineStyle: { color: '#222830' } } },
       tooltip: {

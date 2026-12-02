@@ -2,7 +2,7 @@
 // (zoom synchronisé), cascade du réel au théorique, répartition par compte (clic = écran Comptes ou Investissement).
 import { useMemo } from 'react'
 import { useStore } from '../data/store'
-import { balance, capital, capitalSeries, investment } from '../data/capital'
+import { accountValues, capital, capitalSeries, investment } from '../data/capital'
 import { monthStats } from '../data/ops'
 import { formatCents, signedCents } from '../data/money'
 import { isoDay } from '../data/demo'
@@ -61,10 +61,7 @@ export default function Capital() {
   const lo = Math.min(0, ...rows.map((r) => Math.min(r.from, r.to))), hi = Math.max(1, ...rows.map((r) => Math.max(r.from, r.to)))
   const pct = (v: number) => ((v - lo) / (hi - lo)) * 100
 
-  // Où est mon argent : comptes qui comptent dans le capital (hors Tricount et prêts, vus dans Dettes).
-  const where = data.accounts.filter((a) => !a.archived && a.openingDate <= today && a.type !== 'shared' && a.type !== 'debt')
-    .map((a) => ({ a, cents: a.type === 'investment' ? investment(data, a, today).valueCents : balance(data, a.id, today) }))
-    .sort((x, y) => y.cents - x.cents)
+  const where = accountValues(data, today)
   const positive = where.reduce((t, w) => t + Math.max(0, w.cents), 0)
   const open = (id: string, type: string) => {
     if (type === 'investment') { localStorage.setItem('fin-inv-account', JSON.stringify(id)); localStorage.setItem('fin-inv-tab', JSON.stringify('portfolio')); go('investissement') } else go('comptes')
