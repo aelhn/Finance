@@ -1,6 +1,6 @@
 // Les cas piégeux du cahier (4.3, 4.4, 4.6, 4.7, 6.3), sur de petites données inventées aux montants faciles à vérifier.
 import { describe, expect, it } from 'vitest'
-import { balance, capital, investment, priceAt } from './capital'
+import { balance, balanceSeries, capital, investment, priceAt } from './capital'
 import { budgetMonth, installmentsStatus, monthStats } from './ops'
 import { defaultData, uid, type Account, type Data, type Operation } from './schema'
 
@@ -170,5 +170,27 @@ describe('PEA (cahier 4.7, 6.3)', () => {
     d.prices.push({ assetId: asset.id, date: '2026-11-28', close: 55.1, source: 'manual' })
     expect(priceAt(d, asset.id, '2026-11-30')).toBe(55.1)
     expect(priceAt(d, asset.id, '2026-01-01')).toBeNull()
+  })
+})
+
+describe('courbes de solde', () => {
+  it('solde en fin de chaque jour, opérations antérieures comprises, prévues exclues', () => {
+    const { d, op, checking } = world()
+    op('2026-10-30', checking, -1000)
+    op('2026-11-02', checking, -500)
+    op('2026-11-02', checking, 200)
+    op('2026-11-03', checking, -9999, { status: 'planned' })
+    expect(balanceSeries(d, checking, '2026-11-01', '2026-11-03')).toEqual([['2026-11-01', 99000], ['2026-11-02', 98700], ['2026-11-03', 98700]])
+  })
+
+  it('placement : valeur au cours, jour après jour', () => {
+    const w = world()
+    const account = w.acc('investment')
+    const asset = { id: uid(), name: 'ETF', kind: 'etf' as const, accountId: account.id }
+    w.d.assets.push(asset)
+    w.transfer('2026-11-01', w.checking, account, 10000)
+    w.d.trades.push({ id: uid(), date: '2026-11-02', assetId: asset.id, side: 'buy', quantity: 10, unitPrice: 10, feesCents: 0 })
+    w.d.prices.push({ assetId: asset.id, date: '2026-11-03', close: 11, source: 'api' })
+    expect(balanceSeries(w.d, account, '2026-11-01', '2026-11-03').map(([, v]) => v)).toEqual([10000, 10000, 11000])
   })
 })

@@ -150,3 +150,9 @@ table.t tbody tr.in { animation: rowin .38s ease both; }
 .up:hover { background: var(--card-2); }
 .slice { animation: grow .6s ease both; }
 @keyframes grow { from { stroke-dasharray: 0 1000; } }
+
+/* Comptes : cartes de compte, mode « Réorganiser » (cartes qui oscillent, comme iOS) */
+.acc { padding: 18px 20px 14px; display: flex; flex-direction: column; gap: 10px; min-height: 0; min-width: 0; }
+.acc.jig { animation: jig .35s ease-in-out infinite alternate; cursor: grab; }
+.acc.jig.odd { animation-delay: .15s; }
+@keyframes jig { from { transform: rotate(-0.25deg); } to { transform: rotate(0.25deg); } }

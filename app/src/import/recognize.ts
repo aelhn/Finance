@@ -19,6 +19,7 @@ export type Proposal = {
   mirror?: number // virement dont l'autre côté est une autre ligne du même import
   recurringId?: string
   shareCents?: number // Tricount payé par moi : part de l'autre, posée sur l'opération bancaire rapprochée
+  rulePattern?: string // règle appliquée (affichée dans « Reconnu par »)
   by: By
   status: Status
   explain?: string
@@ -141,7 +142,7 @@ export function recognize(d: Data, parsed: Parsed, accountOf: Record<string, str
     // 4. Règle « contient X → libellé · catégorie ».
     const text = fold(`${line.raw} ${line.counterparty ?? ''}`)
     const rule = d.rules.find((r) => (!r.accountId || r.accountId === accountId) && text.includes(fold(r.pattern)))
-    if (rule) return { ...p, label: rule.label ?? label, categoryId: rule.categoryId, by: 'rule', status: 'new' }
+    if (rule) return { ...p, label: rule.label ?? label, categoryId: rule.categoryId, rulePattern: rule.pattern, by: 'rule', status: 'new' }
     // 5. Ressemblance avec un libellé déjà catégorisé.
     const cat = similar.get(fold(label))
     if (cat) return { ...p, categoryId: cat, by: 'similar', status: 'new' }
@@ -154,7 +155,7 @@ export function recognize(d: Data, parsed: Parsed, accountOf: Record<string, str
     if (p.status !== 'transfer' || p.mirror !== undefined || p.matchId) return
     const j = proposals.findIndex((q, k) => k !== i && q.mirror === undefined && q.kind === 'transfer' && q.accountId === p.counterAccountId
       && q.line.amountCents === -p.line.amountCents && near(q.line.date, p.line.date))
-    if (j >= 0) { p.mirror = j; proposals[j].mirror = i; proposals[j].counterAccountId = p.accountId; proposals[j].status = 'transfer' }
+    if (j >= 0) { p.mirror = j; Object.assign(proposals[j], { mirror: i, counterAccountId: p.accountId, status: 'transfer', explain: undefined }) }
   })
   return proposals
 }

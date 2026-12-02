@@ -9,6 +9,7 @@ import type { Account, Data, Operation } from '../data/schema'
 import { currentMonth, useNav } from '../nav'
 import { ContextMenu, Info, MonthPicker, Select, monthLabel, shiftMonth, useStored, type MenuItem } from '../ui'
 import OperationDialog, { type DialogMode } from './OperationDialog'
+import ImportDialog from './ImportDialog'
 
 type Kind = 'all' | 'expense' | 'income' | 'transfer'
 type SortKey = 'date' | 'amount' | 'label' | 'category' | 'account' | 'balance'
@@ -37,6 +38,7 @@ export default function Operations() {
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const [dialog, setDialog] = useState<DialogMode | null>(() => new URLSearchParams(location.search).get('dialog') === 'new' ? { mode: 'new' } : null) // ?dialog=new : captures
   const [hover, setHover] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
   // Squelette à chaque changement de mois, puis lignes qui arrivent en douceur (cahier 2 bis).
   const [shown, setShown] = useState('')
   useEffect(() => { const t = setTimeout(() => setShown(month), 220); return () => clearTimeout(t) }, [month])
@@ -163,7 +165,7 @@ export default function Operations() {
         <MonthPicker month={month} onChange={changeMonth} />
         <span className="grow" />
         <label className="search"><Search size={18} aria-hidden="true" /><input aria-label="Rechercher" placeholder="Rechercher" value={q} onChange={(e) => setQ(e.target.value)} /></label>
-        <button type="button" className="pill" disabled title="Arrive avec l’écran Comptes">Importer un relevé</button>
+        <button type="button" className="pill" onClick={() => setImporting(true)}>Importer un relevé</button>
         <button type="button" className="pill ac" onClick={() => setDialog({ mode: 'new' })}>Nouvelle opération</button>
       </div>
 
@@ -267,6 +269,7 @@ export default function Operations() {
       </div>
       {menu && sel.length > 0 && <ContextMenu x={menu.x} y={menu.y} items={menuItems()} onClose={() => setMenu(null)} />}
       {dialog && <OperationDialog mode={dialog} month={month} onClose={() => setDialog(null)} />}
+      {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </>
   )
 }

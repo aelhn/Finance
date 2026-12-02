@@ -61,6 +61,27 @@ export function investment(d: Data, account: Account, date: string) {
   return { cashCents, holdingsCents, valueCents, depositsCents, gainCents, taxRate, taxCents: gainCents > 0 ? Math.round(gainCents * taxRate) : 0 }
 }
 
+const nextDay = (day: string) => { const t = new Date(`${day}T12:00:00Z`); t.setUTCDate(t.getUTCDate() + 1); return t.toISOString().slice(0, 10) }
+
+/** Solde en fin de chaque jour, de `from` à `to` compris (valeur au cours pour un placement) : courbes des comptes. */
+export function balanceSeries(d: Data, account: Account, from: string, to: string): [string, number][] {
+  const out: [string, number][] = []
+  if (account.type === 'investment') {
+    for (let day = from; day <= to; day = nextDay(day)) out.push([day, investment(d, account, day).valueCents])
+    return out
+  }
+  const deltas = new Map<string, number>()
+  let running = account.openingBalanceCents
+  const add = (date: string, cents: number) => { if (date < from) running += cents; else deltas.set(date, (deltas.get(date) ?? 0) + cents) }
+  for (const o of d.operations) {
+    if (o.status !== 'done') continue
+    if (o.accountId === account.id) add(o.date, o.amountCents)
+    if (o.shareAccountId === account.id) add(o.date, o.shareCents ?? 0)
+  }
+  for (let day = from; day <= to; day = nextDay(day)) { running += deltas.get(day) ?? 0; out.push([day, running]) }
+  return out
+}
+
 /** Les deux capitaux et la cascade de l'un à l'autre (écran Capital). Dettes en positif, retirées du théorique. */
 export function capital(d: Data, date: string) {
   const c = { realCents: 0, investmentsCents: 0, taxCents: 0, sharesCents: 0, owedToMeCents: 0, iOweCents: 0, theoreticalCents: 0 }
