@@ -86,7 +86,9 @@ export function demoData(today = new Date()): Data {
   const chair = { id: uid(), kind: 'installments' as const, label: 'Chaise de bureau', counterparty: 'PayPal', totalCents: 12000, installments: 3, installmentCents: 4000, startDate: dateOf(-1, 5), categoryId: catId('Imprévu'), archived: false }
   d.debts.push(chair)
 
-  const asset = { id: uid(), name: 'ETF Monde', isin: 'FR0000000001', kind: 'etf' as const, accountId: pea, monthlyTargetCents: 10000, color: '#7FCB9A' }
+  // Titre inventé, sans code de source : ses cours de démo ne se mêlent jamais à de vrais cours.
+  const asset = { id: uid(), name: 'ETF Monde', isin: 'FR0000000001', kind: 'etf' as const, accountId: pea, monthlyTargetCents: 10000, color: '#5FC4B8',
+    indexId: d.settings.indices.find((x) => x.name === 'MSCI World')?.id }
   d.assets.push(asset)
   let price = 5.1
 
@@ -135,6 +137,7 @@ export function demoData(today = new Date()): Data {
       transfer(dateOf(m, 18), checking, pea, 10000, 'Versement PEA', { volet: 'invest' })
       price = Math.round((price * (1 + (rnd() - 0.4) * 0.05)) * 1e4) / 1e4
       d.trades.push({ id: uid(), date: dateOf(m, 19), assetId: asset.id, side: 'buy', quantity: Math.floor(9900 / (price * 100)), unitPrice: price, feesCents: 0 })
+      d.prices.push({ assetId: asset.id, date: dateOf(m, 19), close: price, source: 'api' }, { assetId: asset.id, date: dateOf(m, 5), close: Math.round(price * (0.98 + rnd() * 0.03) * 1e4) / 1e4, source: 'api' })
     }
   }
   // Enveloppes du budget, chaque mois (un peu justes sur les courses, pour voir un dépassement).

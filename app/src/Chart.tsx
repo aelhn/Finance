@@ -4,11 +4,11 @@
 import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts/core'
 import { BarChart, LineChart } from 'echarts/charts'
-import { DataZoomComponent, GridComponent, TooltipComponent } from 'echarts/components'
+import { DataZoomComponent, GridComponent, MarkLineComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import { formatCents } from './data/money'
 
-echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, DataZoomComponent, SVGRenderer]) // SVG : net, et capturable hors écran
+echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, DataZoomComponent, MarkLineComponent, SVGRenderer]) // SVG : net, et capturable hors écran
 
 type Point = [string, number] // [AAAA-MM-JJ, centimes]
 const DAY_SPAN = 62 // jours affichés au plus pour passer à un point par jour
@@ -110,5 +110,51 @@ export function MonthBars({ bars }: { bars: { label: string; cents: number; colo
     ro.observe(el)
     return () => { ro.disconnect(); chart.dispose() }
   }, [bars])
+  return <div ref={box} style={{ width: '100%', height: '100%', minHeight: 0 }} />
+}
+
+export type Curve = { name: string; color: string; points: [string, number][]; dashed?: boolean; step?: boolean; hidden?: boolean }
+/** Plusieurs courbes dans le temps (Investissement) : axe des montants visible, pointillés en marches pour « versé »,
+ *  repère vertical facultatif, infobulle au centime ; molette = zoom, double-clic = tout afficher. */
+export function MultiChart({ curves, mark, zoom = true }: { curves: Curve[]; mark?: { date: string; label: string }; zoom?: boolean }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current
+    const shown = curves.filter((c) => !c.hidden && c.points.length)
+    if (!el || !shown.length) return
+    const chart = echarts.init(el, undefined, { renderer: 'svg' })
+    const days = shown.flatMap((c) => c.points.map(([d]) => Date.parse(d)))
+    const first = Math.min(...days), last = Math.max(...days)
+    const iso = (v: number) => new Date(v).toISOString().slice(0, 10)
+    const span = (last - first) / 86400000
+    chart.setOption({
+      useUTC: true, animationDuration: 700,
+      grid: { left: 56, right: 8, top: 26, bottom: 24, outerBoundsMode: 'none' },
+      xAxis: { type: 'time', min: first, max: last, axisLine: { show: false }, axisTick: { show: false }, splitLine: { show: false },
+        axisLabel: { color: '#939CA8', fontSize: 11, fontFamily: 'Manrope Variable', hideOverlap: true, alignMinLabel: 'left', alignMaxLabel: 'right',
+          formatter: (v: number) => fr(iso(v), span > 400 ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' }) } },
+      yAxis: { type: 'value', axisLabel: { color: '#939CA8', fontSize: 10, fontFamily: 'Manrope Variable', formatter: (v: number) => `${Math.round(v).toLocaleString('fr-FR')} €` },
+        splitLine: { lineStyle: { color: '#222830' } } },
+      tooltip: {
+        trigger: 'axis', backgroundColor: '#1A1E24', borderColor: '#333B46', textStyle: { color: '#EDF1F6', fontFamily: 'Manrope Variable', fontSize: 12 },
+        axisPointer: { type: 'line', lineStyle: { color: '#333B46' } },
+        formatter: (ps: { seriesName: string; color: string; value: [number, number] }[]) => `${fr(iso(ps[0].value[0]), { day: 'numeric', month: 'long', year: 'numeric' })}<br/>` +
+          ps.map((p) => `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName} <b>${formatCents(Math.round(p.value[1] * 100))}</b>`).join('<br/>'),
+      },
+      dataZoom: zoom ? [{ type: 'inside', zoomOnMouseWheel: true, moveOnMouseMove: true, minValueSpan: 7 * 86400000 }] : [],
+      series: shown.map((c, i) => ({
+        name: c.name, type: 'line', showSymbol: false, step: c.step ? 'end' : false, color: c.color,
+        lineStyle: { color: c.color, width: c.dashed ? 1.5 : 2, type: c.dashed ? 'dashed' : 'solid' },
+        data: c.points.map(([d, v]) => [Date.parse(d), v / 100]),
+        ...(i === 0 && mark && Date.parse(mark.date) <= last ? {
+          markLine: { symbol: 'none', silent: true, lineStyle: { color: '#4A5260', type: 'dotted' }, label: { formatter: mark.label, color: '#C4CCD6', fontSize: 11, position: 'end', rotate: 0, distance: 4 }, data: [{ xAxis: Date.parse(mark.date) }] },
+        } : {}),
+      })),
+    })
+    el.ondblclick = () => chart.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
+    const ro = new ResizeObserver(() => chart.resize())
+    ro.observe(el)
+    return () => { ro.disconnect(); chart.dispose() }
+  }, [curves, mark, zoom])
   return <div ref={box} style={{ width: '100%', height: '100%', minHeight: 0 }} />
 }

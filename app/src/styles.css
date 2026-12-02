@@ -186,3 +186,9 @@ table.t tbody:first-of-type tr.grp td { border-top: 0; }
 .bell { position: relative; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
 .bell:hover, .bell.on { background: #171C22; color: var(--ink); }
 .bell-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--yellow); color: #1E1F21; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+
+/* Investissement : points du sélecteur de placement, lignes de scénario */
+.dot { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 999px; background: var(--line-2); }
+.dot.on { width: 22px; background: var(--accent); }
+.scen { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 12px; border-radius: 10px; background: var(--card-2); font-size: 14px; cursor: pointer; }
+.scen input { accent-color: var(--accent); }

@@ -84,6 +84,26 @@ ipcMain.handle('fin:addPiece', (_e, name, bytes) => {
 })
 ipcMain.handle('fin:openPiece', (_e, name) => shell.openPath(path.join(piecesDir, path.basename(String(name)))))
 
+// Cours et indices (cahier 11) : Yahoo Finance, gratuit et sans clé, appelé seulement d'ici (jamais de l'interface).
+// Seul le code du titre ou de l'indice est envoyé. Second serveur de Yahoo en repli ; en cas d'échec, l'interface garde
+// le dernier cours connu (et la saisie manuelle) : aucune valeur n'est jamais inventée.
+ipcMain.handle('fin:quotes', async (_e, ticker, range, interval) => {
+  if (!/^[\w.^=-]{1,20}$/.test(String(ticker)) || !/^(1mo|1y|5y|10y|max)$/.test(range) || !/^(1d|1mo)$/.test(interval)) throw new Error('requête de cours refusée')
+  let last
+  for (const host of ['query1', 'query2']) {
+    try {
+      const r = await fetch(`https://${host}.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=${range}&interval=${interval}`, { headers: { 'User-Agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(10000) })
+      const j = await r.json()
+      const res = j?.chart?.result?.[0]
+      if (!res?.timestamp) throw new Error(j?.chart?.error?.description || `HTTP ${r.status}`)
+      const closes = res.indicators?.adjclose?.[0]?.adjclose ?? res.indicators.quote[0].close
+      const points = res.timestamp.map((t, i) => [new Date((t + (res.meta.gmtoffset ?? 0)) * 1000).toISOString().slice(0, 10), closes[i]]).filter(([, c]) => typeof c === 'number')
+      return { source: `Yahoo Finance (${host})`, currency: res.meta.currency ?? null, points }
+    } catch (e) { last = e }
+  }
+  throw new Error(`cours indisponible pour ${ticker} : ${last?.message ?? 'erreur'}`)
+})
+
 // Fichier modifié de l'extérieur (Claude, édition à la main) → l'écran recharge.
 function watchData() {
   fs.mkdirSync(dataDir, { recursive: true })

@@ -33,4 +33,15 @@ describe('éléments en attente', () => {
     expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'installment', label: 'Casque · Échéance 1 / 3', date: '2026-10-15', amountCents: 3000 }])
     expect(pendingItems(d, '2026-10-01')).toEqual([])
   })
+
+  it('versement sur le PEA sans achat de titres derrière (à partir de 10 €)', () => {
+    const { d } = world()
+    d.accounts.push({ id: 'pea', name: 'PEA', type: 'investment', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
+    d.operations.push({ id: 't1', date: '2026-11-18', accountId: 'chq', kind: 'transfer', amountCents: -10000, label: 'v', volet: 'invest', status: 'done', source: 'manual', transferId: 'T' },
+      { id: 't2', date: '2026-11-18', accountId: 'pea', kind: 'transfer', amountCents: 10000, label: 'v', volet: 'invest', status: 'done', source: 'manual', transferId: 'T' })
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'invest', accountId: 'pea', amountCents: 10000 }])
+    d.assets.push({ id: 'etf', name: 'ETF', kind: 'etf', accountId: 'pea' })
+    d.trades.push({ id: 'b', date: '2026-11-19', assetId: 'etf', side: 'buy', quantity: 17, unitPrice: 5.8, feesCents: 0 })
+    expect(pendingItems(d, '2026-11-20')).toEqual([]) // reste 1,40 € : sous le seuil
+  })
 })

@@ -305,7 +305,9 @@ export function defaultData(): Data {
       urssaf: { rates: [{ from: '2025-01-01', bic: 0.212, vl: 0.017 }], periodicity: [{ from: '2025-01-01', period: 'quarter' }] },
       tax: { peaSocialRate: 0.186, pfuIncomeRate: 0.128, deductFromTheoretical: true },
       simulation: { scenarios: { prudent: 0.03, median: 0.06, optimistic: 0.08 } },
-      indices: ['MSCI World', 'S&P 500', 'Nasdaq-100', 'Euro Stoxx 50', 'CAC 40', 'MSCI Emerging Markets'].map((name) => ({ id: uid(), name })),
+      // Indices de la Tendance : codes de la source (dividendes réinvestis si possible), rendements téléchargés, jamais en dur.
+      indices: [['MSCI World', 'IWDA.AS'], ['S&P 500', '^SP500TR'], ['Nasdaq-100', 'CNDX.L'], ['Euro Stoxx 50', 'SXRT.DE'], ['CAC 40', 'CAC.PA'], ['MSCI Emerging Markets', 'IEMA.L']]
+        .map(([name, ticker]) => ({ id: uid(), name, ticker })),
     },
     accounts: [], operations: [], recurrings: [], budgets: [], debts: [], sales: [], invoices: [],
     urssafPeriods: [], imports: [], rules: [], assets: [], trades: [], prices: [],

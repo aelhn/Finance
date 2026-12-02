@@ -32,6 +32,7 @@ export default function PendingBell() {
     if (p.kind === 'confirm') openOp(p.id, p.date.slice(0, 7), true)
     else if (p.kind === 'categorize') openOp(p.firstId, p.month, false)
     else if (p.kind === 'urssaf') { localStorage.setItem('fin-biz-tab', JSON.stringify('urssaf')); go('entreprise') }
+    else if (p.kind === 'invest') { localStorage.setItem('fin-inv-account', JSON.stringify(p.accountId)); localStorage.setItem('fin-inv-tab', JSON.stringify('portfolio')); go('investissement') }
     else go('dettes')
   }
   const line = (p: Pending): [string, string, string | undefined, string | undefined] => {
@@ -40,6 +41,7 @@ export default function PendingBell() {
       case 'categorize': return ['À catégoriser', `${p.count} opération${p.count > 1 ? 's' : ''} sans catégorie`, undefined, undefined]
       case 'urssaf': return [p.late ? 'Urssaf en retard' : 'Urssaf à payer', p.label, formatCents(p.amountCents), `avant le ${short(p.dueDate)}`]
       case 'installment': return ['Échéance', p.label, formatCents(p.amountCents), short(p.date)]
+      case 'invest': return ['Achat à saisir', p.label, formatCents(p.amountCents), undefined]
     }
   }
 

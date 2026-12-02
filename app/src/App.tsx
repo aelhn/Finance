@@ -1,7 +1,9 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useStore } from './data/store'
 import { useNav, type Page } from './nav'
 import PendingBell from './Pending'
+import { fetchQuotes } from './data/quotes'
+import { isoDay } from './data/demo'
 
 // Chaque écran est chargé à la demande.
 const Operations = lazy(() => import('./pages/Operations'))
@@ -10,6 +12,7 @@ const Recurrents = lazy(() => import('./pages/Recurrents'))
 const Budget = lazy(() => import('./pages/Budget'))
 const Debts = lazy(() => import('./pages/Debts'))
 const Business = lazy(() => import('./pages/Business'))
+const Invest = lazy(() => import('./pages/Invest'))
 
 const NAV: { id: Page; label: string }[] = [
   { id: 'accueil', label: 'Accueil' }, { id: 'operations', label: 'Opérations' }, { id: 'budget', label: 'Budget' },
@@ -36,6 +39,17 @@ export default function App() {
   const { page, go } = useNav()
   const now = useNow()
   useEffect(() => { load() }, [load])
+  // Cours et indices : une fois par lancement (réglage) ; un indice déjà calculé dans la journée n'est pas redemandé.
+  // Hors ligne, on garde les derniers connus.
+  const fetched = useRef(false)
+  useEffect(() => {
+    if (!data || fetched.current || !window.finance || !data.settings.entry.pricesOnLaunch) return
+    fetched.current = true
+    fetchQuotes(data, isoDay(new Date())).then(({ apply, errors }) => {
+      useStore.getState().update(apply)
+      if (errors.length) console.warn('Cours :', errors.join(' ; '))
+    })
+  }, [data])
 
   const item = (id: Page, label: string) => (
     <button key={id} type="button" className={page === id ? 'nav on' : 'nav'} aria-current={page === id ? 'page' : undefined} onClick={() => go(id)}>{label}</button>
@@ -61,7 +75,7 @@ export default function App() {
         )}
         {data && (
           <Suspense fallback={null}>
-            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : page === 'investissement' ? <Invest /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
           </Suspense>
         )}
       </main>

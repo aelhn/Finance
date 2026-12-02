@@ -10,6 +10,7 @@ contextBridge.exposeInMainWorld('finance', {
   restore: (name) => ipcRenderer.invoke('fin:restore', name),
   addPiece: (name, bytes) => ipcRenderer.invoke('fin:addPiece', name, bytes),
   openPiece: (name) => ipcRenderer.invoke('fin:openPiece', name),
+  quotes: (ticker, range, interval) => ipcRenderer.invoke('fin:quotes', ticker, range, interval),
   onExternalChange: (cb) => {
     const handler = (_e, text) => cb(text)
     ipcRenderer.on('fin:changed', handler)
