@@ -168,3 +168,10 @@ table.t tbody tr.in { animation: rowin .38s ease both; }
 .cal:disabled { opacity: 1; cursor: default; color: var(--faint); }
 .cal.on { background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent-ring); color: var(--ink); }
 .cal i { width: 5px; height: 5px; border-radius: 50%; }
+
+/* Budget : lignes de groupe, barres d'avancement */
+table.t tr.grp td { height: 40px; padding: 16px 8px 4px; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); border-top: 1px solid var(--line-2); background: transparent !important; }
+table.t tbody:first-of-type tr.grp td { border-top: 0; }
+.bar { flex: 1; height: 8px; border-radius: 4px; background: var(--card-2); overflow: hidden; display: block; min-width: 200px; }
+.bar > span { display: block; height: 100%; border-radius: 4px; animation: barin .6s ease both; }
+@keyframes barin { from { width: 0; } }

@@ -130,6 +130,10 @@ export function demoData(today = new Date()): Data {
       d.trades.push({ id: uid(), date: dateOf(m, 19), assetId: asset.id, side: 'buy', quantity: Math.floor(9900 / (price * 100)), unitPrice: price, feesCents: 0 })
     }
   }
+  // Enveloppes du budget, chaque mois (un peu justes sur les courses, pour voir un dépassement).
+  const ENVELOPES: [string, number][] = [['Charges', 62000], ['Courses', 26000], ['Transport', 6000], ['Santé', 2500], ['Plaisir', 8000], ['Resto / Bar', 6000],
+    ['Abonnements', 9000], ['Imprévu', 4500], ['Épargne', 20000], ['Investissement', 10000]]
+  for (let m = FIRST; m <= 0; m++) for (const [name, cents] of ENVELOPES) d.budgets.push({ id: uid(), month: dateOf(m, 1).slice(0, 7), categoryId: catId(name), amountCents: cents })
   // Paiement en 4 fois : trois échéances passées.
   for (const m of [-2, -1, 0]) op({ date: dateOf(m, 20), accountId: paypal, amountCents: -2499, label: 'Casque audio', categoryId: catId('Plaisir'), debtId: debt.id })
   d.prices.push({ assetId: asset.id, date: todayIso, close: Math.round(price * 1.02 * 1e4) / 1e4, source: 'api' })
