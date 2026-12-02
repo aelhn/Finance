@@ -11,5 +11,10 @@ export function parseAmount(text: string): number | null {
 }
 
 const fmt = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+const MINUS = String.fromCharCode(0x2212), THIN = String.fromCharCode(0x202f) // « − », espace fine insécable
+/** « + 1 437,50 € » / « − 743,36 € » : signe détaché, jamais coupé. */
+export const signedCents = (cents: number) => `${cents < 0 ? MINUS : '+'}${THIN}${fmt.format(Math.abs(cents) / 100)}`
+/** Montant à éditer dans un champ : « 12,50 ». */
+export const editCents = (cents: number) => (Math.abs(cents) / 100).toFixed(2).replace('.', ',')
 /** Centimes → « 1 254,00 € » (espaces insécables : le montant ne passe jamais à la ligne). */
 export const formatCents = (cents: number) => fmt.format(cents / 100)

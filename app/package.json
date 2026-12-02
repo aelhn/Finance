@@ -14,7 +14,9 @@
     "icon": "electron electron/icon.cjs",
     "build:exe": "npm run build && electron-builder --win dir",
     "install-app": "npm run build:exe && node scripts/install.cjs",
-    "check:datas": "vitest run scripts/datas.test.ts --silent=false --reporter=verbose"
+    "check:datas": "vitest run scripts/datas.test.ts --silent=false --reporter=verbose",
+    "screenshots": "electron electron/capture.cjs",
+    "dev:vite": "vite"
   },
   "build": {
     "appId": "com.aelhn.finance",
@@ -35,6 +37,8 @@
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.3.0",
+    "exceljs": "^4.4.0",
+    "lucide-react": "^1.85.0",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

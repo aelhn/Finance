@@ -25,3 +25,6 @@ exports/
 # Divers
 Thumbs.db
 .DS_Store
+
+# Scripts locaux sur données personnelles (reprise de l historique) : jamais dans le dépôt
+app/local/

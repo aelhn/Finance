@@ -1,78 +1,131 @@
 // Données inventées (dev, aperçu navigateur, captures du README) : aucun nom, montant ni numéro réel.
-// Un exemple de chaque cas du cahier 4.3 : virement interne, débit différé, Tricount, paiement en N fois, vente, PEA.
+// 13 mois d'historique jusqu'à aujourd'hui, avec un exemple de chaque cas du cahier 4.3 : virements internes, débit différé,
+// Tricount, paiement en N fois, prêt, ventes STL, Urssaf, PEA ; le mois en cours a des récurrents « à confirmer ».
+// Tirages pseudo-aléatoires à graine fixe : mêmes données à chaque lancement (captures stables).
 import { defaultData, uid, type Data, type Operation } from './schema'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
 
+function random(seed: number) {
+  return () => { seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 }
+}
+
 export function demoData(today = new Date()): Data {
   const d = defaultData()
-  const day = (monthOffset: number, dom: number) => isoDay(new Date(today.getFullYear(), today.getMonth() + monthOffset, dom))
+  const rnd = random(42)
+  const pick = <T,>(xs: T[]) => xs[Math.floor(rnd() * xs.length)]
+  const cents = (min: number, max: number) => Math.round((min + rnd() * (max - min)) * 100)
+  const todayIso = isoDay(today)
+  const dateOf = (m: number, dom: number) => {
+    const last = new Date(today.getFullYear(), today.getMonth() + m + 1, 0).getDate()
+    return isoDay(new Date(today.getFullYear(), today.getMonth() + m, Math.min(dom, last)))
+  }
   const catId = (name: string) => d.settings.categories.find((c) => c.name === name)!.id
-  const start = day(-2, 1)
+  const FIRST = -12
+  const start = dateOf(FIRST - 1, 1)
 
   const acc = (name: string, type: Data['accounts'][number]['type'], openingBalanceCents: number, extra = {}) => {
     const a = { id: uid(), name, type, openingBalanceCents, openingDate: start, archived: false, ...extra }
     d.accounts.push(a)
     return a.id
   }
-  const checking = acc('Compte chèque', 'checking', 120000, { institution: 'Banque', mask: '412' })
-  const card = acc('Carte', 'card_deferred', 0, { institution: 'Banque', mask: '412' })
+  const checking = acc('Compte chèque', 'checking', 145000, { institution: 'Banque', mask: '412' })
+  const card = acc('Carte', 'card_deferred', 0, { institution: 'Banque', mask: '907' })
   const livret = acc('Livret A', 'savings', 300000, { institution: 'Banque', mask: '965' })
-  const paypal = acc('PayPal', 'checking', 4500)
-  const pea = acc('PEA', 'investment', 0, { institution: 'Courtier', openedOn: day(-2, 7) })
-  acc('Parts sociales', 'shares', 1500)
+  const paypal = acc('PayPal', 'checking', 4500, { institution: 'PayPal' })
+  const pea = acc('PEA', 'investment', 0, { institution: 'Courtier', openedOn: dateOf(-8, 7) })
+  acc('Parts sociales', 'shares', 1500, { institution: 'Banque' })
   const tricount = acc('Tricount Maison', 'shared', 0)
   const friend = acc('Prêt de Camille', 'debt', 0)
 
-  const op = (o: Partial<Operation> & Pick<Operation, 'date' | 'accountId' | 'amountCents' | 'label'>): Operation => {
+  const op = (o: Partial<Operation> & Pick<Operation, 'date' | 'accountId' | 'amountCents' | 'label'>): Operation | null => {
+    if (o.date > todayIso && o.status !== 'planned') return null // pas d'opération passée dans le futur
     const full: Operation = { id: uid(), kind: o.amountCents < 0 ? 'expense' : 'income', volet: 'perso', status: 'done', source: 'manual', ...o }
     d.operations.push(full)
     return full
   }
-  const transfer = (date: string, from: string, to: string, cents: number, label: string) => {
+  const transfer = (date: string, from: string, to: string, amount: number, label: string, extra: Partial<Operation> = {}) => {
+    if (date > todayIso) return
     const transferId = uid()
-    op({ date, accountId: from, amountCents: -cents, label, kind: 'transfer', transferId })
-    op({ date, accountId: to, amountCents: cents, label, kind: 'transfer', transferId })
+    op({ date, accountId: from, amountCents: -amount, label, kind: 'transfer', transferId, ...extra })
+    op({ date, accountId: to, amountCents: amount, label, kind: 'transfer', transferId, ...extra })
   }
 
-  for (const m of [-2, -1, 0]) {
-    op({ date: day(m - 1, 28), accountId: checking, amountCents: 210000, label: 'Salaire', categoryId: catId('Salaire') })
-    op({ date: day(m, 5), accountId: checking, amountCents: -65000, label: 'Loyer', categoryId: catId('Charges'), source: 'recurring' })
-    op({ date: day(m, 8), accountId: card, amountCents: -6420, label: 'Supermarché', categoryId: catId('Courses') })
-    op({ date: day(m, 12), accountId: paypal, amountCents: -999, label: 'Musique en ligne', categoryId: catId('Abonnements') })
-    transfer(day(m, 15), checking, livret, 20000, 'Virement Livret A')
-    transfer(day(m, 18), checking, pea, 10000, 'Versement PEA')
-    op({ date: day(m, 20), accountId: card, amountCents: -4620, label: 'Courses partagées', categoryId: catId('Courses'), shareAccountId: tricount, shareCents: 2310 })
-    if (m < 0) transfer(day(m, 30), checking, card, 11040, 'Prélèvement carte')
+  // Récurrents (modèles) : chaque mois passé, une opération confirmée ; ce mois-ci après aujourd'hui, « à confirmer ».
+  const rec = (label: string, amountCents: number, category: string, accountId: string, day: number) => {
+    const r = { id: uid(), label, amountCents, categoryId: catId(category), accountId, volet: 'perso' as const, day, frequency: 'monthly' as const, active: true }
+    d.recurrings.push(r)
+    return r
   }
-  // Payé par l'autre membre : seule ma part, sur le compte Tricount.
-  op({ date: day(0, 3), accountId: tricount, amountCents: -1500, label: 'Restaurant', categoryId: catId('Resto / Bar') })
+  const recurrings = [
+    rec('Loyer / électricité', -54250, 'Charges', checking, 5),
+    rec('Assurance voiture', -2494, 'Charges', checking, 30),
+    rec('Forfait mobile', -1599, 'Charges', checking, 30),
+    rec('Assistant IA', -2160, 'Abonnements', card, 28),
+    rec('Musique en ligne', -1099, 'Abonnements', paypal, 12),
+    rec('Salle de sport', -2999, 'Abonnements', checking, 3),
+  ]
 
-  // Paiement en 4 fois : 120 €, deux échéances passées, chacune une dépense rattachée.
-  const debt = { id: uid(), kind: 'installments' as const, label: 'Casque audio', counterparty: 'PayPal', totalCents: 12000, installments: 4, installmentCents: 3000, startDate: day(-1, 10), categoryId: catId('Plaisir'), archived: false }
+  const debt = { id: uid(), kind: 'installments' as const, label: 'Casque audio', counterparty: 'PayPal', totalCents: 9996, installments: 4, installmentCents: 2499, startDate: dateOf(-2, 20), categoryId: catId('Plaisir'), archived: false }
   d.debts.push(debt)
-  for (const m of [-1, 0]) op({ date: day(m, 10), accountId: paypal, amountCents: -3000, label: 'Casque audio', categoryId: catId('Plaisir'), debtId: debt.id })
-
-  // Prêt d'un ami : 250 € reçus (le capital théorique ne bouge pas), 100 € rendus.
-  const loan = { id: uid(), kind: 'loan' as const, label: 'Prêt de Camille', counterparty: 'Camille', accountId: friend, totalCents: 25000, startDate: day(-2, 3), archived: false }
+  const loan = { id: uid(), kind: 'loan' as const, label: 'Prêt de Camille', counterparty: 'Camille', accountId: friend, totalCents: 25000, startDate: dateOf(-5, 3), archived: false }
   d.debts.push(loan)
-  transfer(day(-2, 3), friend, checking, 25000, 'Prêt de Camille')
-  transfer(day(0, 2), checking, friend, 10000, 'Remboursement Camille')
+  transfer(dateOf(-5, 3), friend, checking, 25000, 'Prêt de Camille')
+  transfer(dateOf(-1, 2), checking, friend, 10000, 'Remboursement Camille')
 
-  // Micro-entreprise : une vente encaissée sur PayPal.
-  const sale = { id: uid(), date: day(0, 6), label: 'Figurine STL', channel: 'Cults3D', amountCents: 2500, declared: 'yes' as const }
-  d.sales.push(sale)
-  op({ date: sale.date, accountId: paypal, amountCents: 2500, label: 'Vente Figurine STL', categoryId: catId('Vente STL'), volet: 'business', saleId: sale.id })
-
-  // PEA : un ETF monde, deux achats.
-  const asset = { id: uid(), name: 'ETF Monde', kind: 'etf' as const, accountId: pea, monthlyTargetCents: 10000, color: '#7FCB9A' }
+  const asset = { id: uid(), name: 'ETF Monde', isin: 'FR0000000001', kind: 'etf' as const, accountId: pea, monthlyTargetCents: 10000, color: '#7FCB9A' }
   d.assets.push(asset)
-  d.trades.push({ id: uid(), date: day(-2, 20), assetId: asset.id, side: 'buy', quantity: 18, unitPrice: 5.4, feesCents: 0 })
-  d.trades.push({ id: uid(), date: day(-1, 20), assetId: asset.id, side: 'buy', quantity: 18, unitPrice: 5.52, feesCents: 0 })
-  d.prices.push({ assetId: asset.id, date: day(0, 1), close: 5.61, source: 'api' })
+  let price = 5.1
 
-  d.recurrings.push({ id: uid(), label: 'Loyer', amountCents: -65000, categoryId: catId('Charges'), accountId: checking, volet: 'perso', day: 5, frequency: 'monthly', active: true })
-  d.recurrings.push({ id: uid(), label: 'Musique en ligne', amountCents: -999, categoryId: catId('Abonnements'), accountId: paypal, volet: 'perso', day: 12, frequency: 'monthly', active: true })
+  const SHOPS = ['Supermarché', 'Primeur du marché', 'Boulangerie', 'Épicerie bio', 'Courses appoint']
+  const FUN = ['Cinéma', 'Librairie', 'Jeu vidéo', 'Concert', 'Musée']
+  const FOOD = ['Pizzeria', 'Bar du port', 'Restaurant japonais', 'Crêperie']
+  for (let m = FIRST; m <= 0; m++) {
+    op({ date: dateOf(m - 1, 28), accountId: checking, amountCents: cents(1850, 2050), label: 'Salaire', categoryId: catId('Salaire') })
+    for (const r of recurrings) {
+      const date = dateOf(m, r.day)
+      if (date > todayIso && m === 0) op({ date, accountId: r.accountId, amountCents: r.amountCents, label: r.label, categoryId: r.categoryId, status: 'planned', source: 'recurring', recurringId: r.id })
+      else op({ date, accountId: r.accountId, amountCents: r.amountCents, label: r.label, categoryId: r.categoryId, source: 'recurring', recurringId: r.id })
+    }
+    let cardTotal = 2160
+    const cardOp = (dom: number, amount: number, label: string, category: string, extra: Partial<Operation> = {}) => {
+      if (op({ date: dateOf(m, dom), accountId: card, amountCents: -amount, label, categoryId: catId(category), ...extra })) cardTotal += amount
+    }
+    for (let i = 0; i < 5; i++) cardOp(2 + i * 6, cents(8, 75), pick(SHOPS), 'Courses')
+    for (let i = 0; i < 2; i++) cardOp(4 + i * 11, cents(12, 45), pick(FOOD), 'Resto / Bar')
+    cardOp(9, cents(15, 60), 'Carburant', 'Transport')
+    cardOp(19, cents(9, 40), pick(FUN), 'Plaisir')
+    if (m % 3 === 0) cardOp(14, cents(18, 35), 'Pharmacie', 'Santé')
+    if (m % 4 === 1) cardOp(22, cents(30, 90), 'Réparation imprévue du chauffe-eau de la salle de bains (intervention en urgence un dimanche)', 'Imprévu', { note: 'Facture gardée dans le dossier logement' })
+    cardOp(25, 4620, 'Courses partagées', 'Courses', { shareAccountId: tricount, shareCents: 2310 })
+    if (m < 0) transfer(dateOf(m, 31), checking, card, cardTotal, 'Prélèvement carte (débit différé)')
+
+    op({ date: dateOf(m, 27), accountId: paypal, amountCents: -600, label: 'Soutien créateur', categoryId: catId('Abonnements') })
+    op({ date: dateOf(m, 11), accountId: tricount, amountCents: -cents(10, 25), label: 'Restaurant (payé par Sam)', categoryId: catId('Resto / Bar') })
+    if (m % 4 === 0) transfer(dateOf(m, 26), tricount, checking, 2000, 'Remboursement Tricount')
+
+    // Micro-entreprise : ventes STL sur PayPal, rapatriées sur le compte chèque ; Urssaf chaque trimestre.
+    for (let i = 0; i < 1 + Math.floor(rnd() * 3); i++) {
+      const date = dateOf(m, 6 + i * 8)
+      const sale = { id: uid(), date, label: pick(['Base décor', 'Figurine dragon', 'Buste guerrier', 'Pack accessoires']), channel: pick(d.settings.channels), amountCents: cents(15, 240), declared: (rnd() < 0.9 ? 'yes' : 'no') as 'yes' | 'no' }
+      if (date > todayIso) continue
+      d.sales.push(sale)
+      op({ date, accountId: paypal, amountCents: sale.amountCents, label: sale.label, categoryId: catId('Vente STL'), volet: 'business', saleId: sale.id })
+    }
+    transfer(dateOf(m, 25), paypal, checking, cents(60, 160), 'Transfert vers le compte', { volet: 'business' })
+    if ((m + 12) % 3 === 0) op({ date: dateOf(m, 30), accountId: checking, amountCents: -cents(60, 190), label: 'Cotisations Urssaf', categoryId: catId('Urssaf'), volet: 'business' })
+
+    // Épargne : livret, et PEA depuis son ouverture (un achat par versement).
+    transfer(dateOf(m, 15), checking, livret, pick([10000, 20000, 30000]), 'Virement Livret A')
+    if (m >= -8 && dateOf(m, 18) <= todayIso) {
+      transfer(dateOf(m, 18), checking, pea, 10000, 'Versement PEA', { volet: 'invest' })
+      price = Math.round((price * (1 + (rnd() - 0.4) * 0.05)) * 1e4) / 1e4
+      d.trades.push({ id: uid(), date: dateOf(m, 19), assetId: asset.id, side: 'buy', quantity: Math.floor(9900 / (price * 100)), unitPrice: price, feesCents: 0 })
+    }
+  }
+  // Paiement en 4 fois : trois échéances passées.
+  for (const m of [-2, -1, 0]) op({ date: dateOf(m, 20), accountId: paypal, amountCents: -2499, label: 'Casque audio', categoryId: catId('Plaisir'), debtId: debt.id })
+  d.prices.push({ assetId: asset.id, date: todayIso, close: Math.round(price * 1.02 * 1e4) / 1e4, source: 'api' })
   return d
 }
