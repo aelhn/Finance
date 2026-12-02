@@ -60,6 +60,9 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
     share: shareAccountId && (shareCents <= 0 || shareCents >= cents) ? 'Part de l’autre entre 0 et le montant' : '',
   }
   const firstError = Object.values(errors).find(Boolean)
+  // Doublon (Paramètres) : même compte, même jour, même montant ; simple signal, l'enregistrement reste possible.
+  const duplicate = data.settings.entry.duplicateCheck && mode.mode !== 'edit' && cents > 0
+    && data.operations.some((o) => o.accountId === accountId && o.date === date && Math.abs(o.amountCents) === cents)
 
   const save = () => {
     setTried(true)
@@ -193,7 +196,7 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
 
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginTop: 4 }}>
         {mode.mode === 'edit' && <button type="button" className="pill danger" onClick={remove}>Supprimer</button>}
-        <span className="grow msg">{tried ? firstError : ''}</span>
+        <span className="grow msg" style={!(tried && firstError) && duplicate ? { color: 'var(--yellow)' } : undefined}>{tried && firstError ? firstError : duplicate ? 'Une opération du même montant existe déjà ce jour sur ce compte' : ''}</span>
         <button type="button" className="pill soft" onClick={onClose}>Annuler</button>
         <button type="button" className="pill ac" onClick={save}>{mode.mode === 'edit' && mode.complete ? 'Enregistrer la dépense' : 'Enregistrer'}</button>
       </div>

@@ -40,8 +40,9 @@ export function annualReturn(points: [string, number][]): { annualReturn: number
 }
 
 /** Mise à jour depuis la source : cours des titres détenus, rendement des indices. Renvoie la fonction à appliquer
- *  aux données (pour ne rien écraser de ce qui a changé pendant le téléchargement) et les erreurs éventuelles. */
-export async function fetchQuotes(d: Data, today: string): Promise<{ apply: (d: Data) => Data; errors: string[] }> {
+ *  aux données (pour ne rien écraser de ce qui a changé pendant le téléchargement) et les erreurs éventuelles.
+ *  Les indices déjà téléchargés le jour même sont sautés, sauf `force` (bouton Actualiser des Paramètres). */
+export async function fetchQuotes(d: Data, today: string, force = false): Promise<{ apply: (d: Data) => Data; errors: string[] }> {
   const api = window.finance
   const steps: ((d: Data) => Data)[] = [withIndexTickers]
   const errors: string[] = []
@@ -55,7 +56,7 @@ export async function fetchQuotes(d: Data, today: string): Promise<{ apply: (d: 
     } catch (e) { errors.push((e as Error).message) }
   }
   for (const index of withIndexTickers(d).settings.indices.filter((x) => x.ticker)) {
-    if (index.cache?.fetchedAt.startsWith(today)) continue
+    if (!force && index.cache?.fetchedAt.startsWith(today)) continue
     try {
       const { points } = await api.quotes(index.ticker!, 'max', '1mo')
       const r = annualReturn(points)
