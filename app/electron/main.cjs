@@ -68,6 +68,22 @@ ipcMain.handle('fin:restore', (_e, name) => {
   return true
 })
 
+// Pièces jointes (factures PDF) : copiées dans pieces\ à côté des données (jamais déplacées) ; « F.pdf » existe → « F (2).pdf ».
+const piecesDir = path.join(dataDir, 'pieces')
+function freeName(dir, name) {
+  const ext = path.extname(name), base = name.slice(0, name.length - ext.length)
+  let n = 1, candidate = name
+  while (fs.existsSync(path.join(dir, candidate))) candidate = `${base} (${++n})${ext}`
+  return candidate
+}
+ipcMain.handle('fin:addPiece', (_e, name, bytes) => {
+  fs.mkdirSync(piecesDir, { recursive: true })
+  const target = freeName(piecesDir, path.basename(String(name)))
+  fs.writeFileSync(path.join(piecesDir, target), Buffer.from(bytes), { flag: 'wx' })
+  return target
+})
+ipcMain.handle('fin:openPiece', (_e, name) => shell.openPath(path.join(piecesDir, path.basename(String(name)))))
+
 // Fichier modifié de l'extérieur (Claude, édition à la main) → l'écran recharge.
 function watchData() {
   fs.mkdirSync(dataDir, { recursive: true })

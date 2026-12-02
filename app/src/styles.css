@@ -181,3 +181,8 @@ table.t tbody:first-of-type tr.grp td { border-top: 0; }
 .tier:hover { background: var(--card-2); }
 .tier.on { background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent-ring); }
 .tier .badge { width: 36px; height: 36px; border-radius: 10px; background: var(--card-3); color: var(--ink-2); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; flex: 0 0 auto; }
+
+/* Cloche des éléments en attente, à droite du logo */
+.bell { position: relative; width: 36px; height: 36px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); display: flex; align-items: center; justify-content: center; }
+.bell:hover, .bell.on { background: #171C22; color: var(--ink); }
+.bell-count { position: absolute; top: 2px; right: 0; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: var(--yellow); color: #1E1F21; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }

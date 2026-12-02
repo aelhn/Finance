@@ -3,12 +3,12 @@
 // en dessous ; infobulle au centime. Les graphes d'un même groupe zooment ensemble.
 import { useEffect, useRef } from 'react'
 import * as echarts from 'echarts/core'
-import { LineChart } from 'echarts/charts'
+import { BarChart, LineChart } from 'echarts/charts'
 import { DataZoomComponent, GridComponent, TooltipComponent } from 'echarts/components'
 import { SVGRenderer } from 'echarts/renderers'
 import { formatCents } from './data/money'
 
-echarts.use([LineChart, GridComponent, TooltipComponent, DataZoomComponent, SVGRenderer]) // SVG : net, et capturable hors écran
+echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, DataZoomComponent, SVGRenderer]) // SVG : net, et capturable hors écran
 
 type Point = [string, number] // [AAAA-MM-JJ, centimes]
 const DAY_SPAN = 62 // jours affichés au plus pour passer à un point par jour
@@ -79,4 +79,36 @@ export function resetZoom(group: string) {
   const el = document.querySelector<HTMLElement>(`[data-chart-group="${group}"] [_echarts_instance_]`) // un seul suffit : ils sont liés
   const chart = el && echarts.getInstanceByDom(el)
   chart?.dispatchAction({ type: 'dataZoom', start: 0, end: 100 })
+}
+
+/** Barres par mois (CA) : montant au-dessus de chaque barre, zoom à la molette, couleur par barre ; double-clic = tout. */
+export function MonthBars({ bars }: { bars: { label: string; cents: number; color: string; strong?: boolean }[] }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current
+    if (!el || !bars.length) return
+    const chart = echarts.init(el, undefined, { renderer: 'svg' })
+    const visible = Math.min(bars.length, 15) // au plus 15 mois affichés d'emblée, les plus récents
+    chart.setOption({
+      animationDuration: 700,
+      grid: { left: 0, right: 0, top: 22, bottom: 24, outerBoundsMode: 'none' },
+      xAxis: { type: 'category', data: bars.map((b) => b.label), axisLine: { show: false }, axisTick: { show: false },
+        axisLabel: { color: '#C4CCD6', fontSize: 12, fontFamily: 'Manrope Variable', interval: 0,
+          formatter: (v: string, i: number) => (bars[i]?.strong ? `{b|${v}}` : v), rich: { b: { fontWeight: 800, color: '#EDF1F6' } } } },
+      yAxis: { type: 'value', show: false },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,.03)' } }, backgroundColor: '#1A1E24', borderColor: '#333B46',
+        textStyle: { color: '#EDF1F6', fontFamily: 'Manrope Variable', fontSize: 12 }, formatter: (ps: { dataIndex: number }[]) => `${bars[ps[0].dataIndex].label}<br/><b>${formatCents(bars[ps[0].dataIndex].cents)}</b>` },
+      dataZoom: [{ type: 'inside', startValue: bars.length - visible, endValue: bars.length - 1, zoomOnMouseWheel: true, moveOnMouseMove: true, minValueSpan: 3 }],
+      series: [{
+        type: 'bar', barMaxWidth: 56, barCategoryGap: '28%',
+        data: bars.map((b) => ({ value: b.cents / 100, itemStyle: { color: b.color, borderRadius: [8, 8, 2, 2] } })),
+        label: { show: true, position: 'top', color: '#939CA8', fontSize: 11, fontWeight: 700, fontFamily: 'Manrope Variable', formatter: (p: { value: number }) => (p.value ? `${Math.round(p.value)} €` : '') },
+      }],
+    })
+    el.ondblclick = () => chart.dispatchAction({ type: 'dataZoom', startValue: 0, endValue: bars.length - 1 })
+    const ro = new ResizeObserver(() => chart.resize())
+    ro.observe(el)
+    return () => { ro.disconnect(); chart.dispose() }
+  }, [bars])
+  return <div ref={box} style={{ width: '100%', height: '100%', minHeight: 0 }} />
 }

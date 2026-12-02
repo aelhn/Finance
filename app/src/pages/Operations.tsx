@@ -26,7 +26,7 @@ const plural = (n: number, one: string, many: string) => `${n} ${n > 1 ? many : 
 export default function Operations() {
   const data = useStore((s) => s.data)!
   const update = useStore((s) => s.update)
-  const { month, setMonth } = useNav()
+  const { month, setMonth, focusOp, clearFocus } = useNav()
   const [q, setQ] = useState('')
   const [kind, setKind] = useStored<Kind>('ops-kind', 'all')
   const [account, setAccount] = useStored('ops-account', '')
@@ -269,6 +269,7 @@ export default function Operations() {
       </div>
       {menu && sel.length > 0 && <ContextMenu x={menu.x} y={menu.y} items={menuItems()} onClose={() => setMenu(null)} />}
       {dialog && <OperationDialog mode={dialog} month={month} onClose={() => setDialog(null)} />}
+      {focusOp && !dialog && <OperationDialog mode={{ mode: 'edit', id: focusOp.id, complete: focusOp.complete }} month={month} onClose={clearFocus} />}
       {importing && <ImportDialog onClose={() => setImporting(false)} />}
     </>
   )

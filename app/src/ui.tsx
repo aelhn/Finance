@@ -45,6 +45,15 @@ export const MonthPicker = ({ month, onChange }: { month: string; onChange: (m: 
   </div>
 )
 
+/** Sélecteur d'année (Entreprise, Capital). */
+export const YearPicker = ({ year, onChange }: { year: number; onChange: (y: number) => void }) => (
+  <div className="month">
+    <button type="button" aria-label="Année précédente" onClick={() => onChange(year - 1)}><ChevronLeft size={18} /></button>
+    <span style={{ minWidth: 100 }}>{year}</span>
+    <button type="button" aria-label="Année suivante" onClick={() => onChange(year + 1)}><ChevronRight size={18} /></button>
+  </div>
+)
+
 /** Fenêtre modale : fond bloqué et flouté ; Échap ferme, Entrée valide (hors zone de texte). */
 export function Modal({ label, width = 560, onClose, onEnter, children }: { label: string; width?: number; onClose: () => void; onEnter?: () => void; children: ReactNode }) {
   const keys = useRef({ onClose, onEnter })

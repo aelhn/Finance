@@ -10,7 +10,8 @@ import { Modal, Select } from '../ui'
 import { isoDay } from '../data/demo'
 import { accountShort } from './Operations'
 
-export type DialogMode = { mode: 'new'; shareAccountId?: string } | { mode: 'edit' | 'duplicate'; id: string; focus?: 'note' | 'debt' }
+// complete : opération proposée « à confirmer » (paiement Urssaf…) que l'utilisateur complète ; Enregistrer la confirme.
+export type DialogMode = { mode: 'new'; shareAccountId?: string } | { mode: 'edit' | 'duplicate'; id: string; focus?: 'note' | 'debt'; complete?: boolean }
 type Kind = Operation['kind']
 const VOLETS = [
   { value: 'perso', label: 'Perso', color: 'var(--ink-2)' }, { value: 'business', label: 'Entreprise', color: 'var(--violet)' },
@@ -68,7 +69,7 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
       ...(kind === 'transfer' ? { toAccountId } : { categoryId }),
       ...(kind === 'expense' && shareAccountId ? { shareAccountId, shareCents } : {}),
       ...(kind === 'expense' && debtId ? { debtId } : {}),
-      ...(isNew ? { status: 'done' as const } : {}),
+      ...(isNew || (mode.mode === 'edit' && mode.complete) ? { status: 'done' as const } : {}),
     }
     update((d) => saveDraft(d, draft).data)
     onClose()
@@ -106,10 +107,11 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
     from.tradeId && 'Achat de titres lié',
   ].filter(Boolean) as string[]
 
+  const title = mode.mode === 'edit' ? (mode.complete ? 'Compléter la dépense' : 'Détail de l’opération') : 'Nouvelle opération'
   return (
-    <Modal label={mode.mode === 'edit' ? 'Détail de l’opération' : 'Nouvelle opération'} onClose={onClose} onEnter={save}>
+    <Modal label={title} onClose={onClose} onEnter={save}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <h2>{mode.mode === 'edit' ? 'Détail de l’opération' : 'Nouvelle opération'}</h2>
+        <h2>{title}</h2>
         {isNew ? (
           <div className="seg" style={{ background: 'var(--card-2)' }}>
             {([['expense', 'Dépense'], ['income', 'Revenu'], ['transfer', 'Virement']] as const).filter(([k]) => k !== 'transfer' || accounts.length > 1).map(([k, l]) => (
@@ -193,7 +195,7 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
         {mode.mode === 'edit' && <button type="button" className="pill danger" onClick={remove}>Supprimer</button>}
         <span className="grow msg">{tried ? firstError : ''}</span>
         <button type="button" className="pill soft" onClick={onClose}>Annuler</button>
-        <button type="button" className="pill ac" onClick={save}>Enregistrer</button>
+        <button type="button" className="pill ac" onClick={save}>{mode.mode === 'edit' && mode.complete ? 'Enregistrer la dépense' : 'Enregistrer'}</button>
       </div>
     </Modal>
   )

@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import { useStore } from './data/store'
 import { useNav, type Page } from './nav'
+import PendingBell from './Pending'
 
 // Chaque écran est chargé à la demande.
 const Operations = lazy(() => import('./pages/Operations'))
@@ -8,6 +9,7 @@ const Accounts = lazy(() => import('./pages/Accounts'))
 const Recurrents = lazy(() => import('./pages/Recurrents'))
 const Budget = lazy(() => import('./pages/Budget'))
 const Debts = lazy(() => import('./pages/Debts'))
+const Business = lazy(() => import('./pages/Business'))
 
 const NAV: { id: Page; label: string }[] = [
   { id: 'accueil', label: 'Accueil' }, { id: 'operations', label: 'Opérations' }, { id: 'budget', label: 'Budget' },
@@ -41,7 +43,7 @@ export default function App() {
   return (
     <div className="shell">
       <aside className="side">
-        <div className="logo"><Logo />Finance</div>
+        <div className="logo"><Logo />Finance<PendingBell /></div>
         <nav className="nav-list" aria-label="Navigation">{NAV.map((n) => item(n.id, n.label))}</nav>
         <div className="side-bottom">
           <div className="dbox"><span>Date du jour</span><strong>{now.toLocaleDateString('fr-FR')}</strong></div>
@@ -59,7 +61,7 @@ export default function App() {
         )}
         {data && (
           <Suspense fallback={null}>
-            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : page === 'entreprise' ? <Business /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
           </Suspense>
         )}
       </main>

@@ -4,6 +4,7 @@
 // Tirages pseudo-aléatoires à graine fixe : mêmes données à chaque lancement (captures stables).
 import { recurringDue } from './edit'
 import { quarterMonths } from './recurrings'
+import { payUrssaf, urssafRows } from './business'
 import { defaultData, uid, type Data, type Operation, type Recurring } from './schema'
 
 const pad = (n: number) => String(n).padStart(2, '0')
@@ -127,7 +128,6 @@ export function demoData(today = new Date()): Data {
       op({ date, accountId: paypal, amountCents: sale.amountCents, label: sale.label, categoryId: catId('Vente STL'), volet: 'business', saleId: sale.id })
     }
     transfer(dateOf(m, 25), paypal, checking, cents(60, 160), 'Transfert vers le compte', { volet: 'business' })
-    if ((m + 12) % 3 === 0) op({ date: dateOf(m, 30), accountId: checking, amountCents: -cents(60, 190), label: 'Cotisations Urssaf', categoryId: catId('Urssaf'), volet: 'business' })
 
     // Épargne : livret, et PEA depuis son ouverture (un achat par versement).
     transfer(dateOf(m, 15), checking, livret, pick([10000, 20000, 30000]), 'Virement Livret A')
@@ -141,6 +141,17 @@ export function demoData(today = new Date()): Data {
   const ENVELOPES: [string, number][] = [['Charges', 62000], ['Courses', 26000], ['Transport', 6000], ['Santé', 2500], ['Plaisir', 8000], ['Resto / Bar', 6000],
     ['Abonnements', 9000], ['Imprévu', 4500], ['Épargne', 20000], ['Investissement', 10000]]
   for (let m = FIRST; m <= 0; m++) for (const [name, cents] of ENVELOPES) d.budgets.push({ id: uid(), month: dateOf(m, 1).slice(0, 7), categoryId: catId(name), amountCents: cents })
+  // Urssaf : chaque période échue est payée quelques jours avant sa date limite (montant estimé arrondi à l'euro).
+  for (const r of urssafRows(d, todayIso).filter((x) => x.status === 'late' || x.status === 'due').reverse()) {
+    const pay = new Date(`${r.period.dueDate}T12:00`); pay.setDate(pay.getDate() - 4)
+    if (isoDay(pay) <= todayIso) Object.assign(d, payUrssaf(d, r.period, Math.ceil(r.estimatedCents / 100) * 100, checking, isoDay(pay), 'done'))
+  }
+  // Deux factures (PDF générés ailleurs ; seuls les noms sont gardés ici).
+  d.sales.filter((s) => s.declared === 'yes').slice(-2).forEach((s, i) => {
+    const inv = { id: uid(), number: `F-${s.date.slice(0, 4)}-0${i + 1}`, date: s.date, client: 'Client Exemple', amountCents: s.amountCents, file: `F-${s.date.slice(0, 4)}-0${i + 1}.pdf`, paidOn: s.date }
+    d.invoices.push(inv)
+    s.invoiceId = inv.id
+  })
   // Paiement en 4 fois : trois échéances passées.
   for (const m of [-2, -1, 0]) op({ date: dateOf(m, 20), accountId: paypal, amountCents: -2499, label: 'Casque audio', categoryId: catId('Plaisir'), debtId: debt.id })
   op({ date: dateOf(-1, 5), accountId: paypal, amountCents: -4000, label: 'Chaise de bureau', categoryId: catId('Imprévu'), debtId: chair.id })

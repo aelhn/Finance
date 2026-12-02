@@ -1,0 +1,36 @@
+import { describe, expect, it } from 'vitest'
+import { payUrssaf, periodOf } from './business'
+import { pendingItems } from './pending'
+import { defaultData, uid, type Data, type Operation } from './schema'
+
+function world() {
+  const d: Data = defaultData()
+  d.accounts.push({ id: 'chq', name: 'Compte chèque', type: 'checking', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
+  const op = (o: Partial<Operation>) => d.operations.push({ id: uid(), date: '2026-11-10', accountId: 'chq', kind: 'expense', amountCents: -1000, label: 'x', volet: 'perso', status: 'done', source: 'manual', categoryId: d.settings.categories[0].id, ...o })
+  return { d, op }
+}
+
+describe('éléments en attente', () => {
+  it('lignes à confirmer échues (pas celles à venir), opérations sans catégorie', () => {
+    const { d, op } = world()
+    op({ status: 'planned', label: 'Loyer', date: '2026-11-05' })
+    op({ status: 'planned', label: 'Futur', date: '2026-11-30' })
+    op({ categoryId: undefined, label: 'Import', date: '2026-11-08' })
+    expect(pendingItems(d, '2026-11-20').map((p) => p.kind === 'confirm' ? p.label : p.kind === 'categorize' ? `${p.count} sans catégorie` : p.kind)).toEqual(['Loyer', '1 sans catégorie'])
+  })
+
+  it('Urssaf échue non payée, puis la dépense proposée à compléter après le paiement', () => {
+    const { d } = world()
+    d.sales.push({ id: uid(), date: '2026-08-10', label: 'STL', channel: 'Discord', amountCents: 50000, declared: 'yes' })
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'urssaf', label: '3e trimestre 2026', late: true, amountCents: 11450 }])
+    const paid = payUrssaf(d, periodOf(d, '2026-08-10'), 11500, 'chq', '2026-11-20')
+    expect(pendingItems(paid, '2026-11-20')).toMatchObject([{ kind: 'confirm', label: 'Urssaf · 3e trimestre 2026', amountCents: -11500 }])
+  })
+
+  it('échéance d’un paiement en plusieurs fois arrivée à date et pas encore payée', () => {
+    const { d } = world()
+    d.debts.push({ id: 'casque', kind: 'installments', label: 'Casque', counterparty: 'PayPal', totalCents: 9000, installments: 3, installmentCents: 3000, startDate: '2026-10-15', archived: false })
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'installment', label: 'Casque · Échéance 1 / 3', date: '2026-10-15', amountCents: 3000 }])
+    expect(pendingItems(d, '2026-10-01')).toEqual([])
+  })
+})
