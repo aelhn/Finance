@@ -2,7 +2,9 @@
 // 13 mois d'historique jusqu'à aujourd'hui, avec un exemple de chaque cas du cahier 4.3 : virements internes, débit différé,
 // Tricount, paiement en N fois, prêt, ventes STL, Urssaf, PEA ; le mois en cours a des récurrents « à confirmer ».
 // Tirages pseudo-aléatoires à graine fixe : mêmes données à chaque lancement (captures stables).
-import { defaultData, uid, type Data, type Operation } from './schema'
+import { recurringDue } from './edit'
+import { quarterMonths } from './recurrings'
+import { defaultData, uid, type Data, type Operation, type Recurring } from './schema'
 
 const pad = (n: number) => String(n).padStart(2, '0')
 export const isoDay = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
@@ -53,8 +55,8 @@ export function demoData(today = new Date()): Data {
   }
 
   // Récurrents (modèles) : chaque mois passé, une opération confirmée ; ce mois-ci après aujourd'hui, « à confirmer ».
-  const rec = (label: string, amountCents: number, category: string, accountId: string, day: number) => {
-    const r = { id: uid(), label, amountCents, categoryId: catId(category), accountId, volet: 'perso' as const, day, frequency: 'monthly' as const, active: true }
+  const rec = (label: string, amountCents: number, category: string, accountId: string, day: number, extra: Partial<Recurring> = {}) => {
+    const r: Recurring = { id: uid(), label, amountCents, categoryId: catId(category), accountId, volet: 'perso', day, frequency: 'monthly', active: true, ...extra }
     d.recurrings.push(r)
     return r
   }
@@ -65,6 +67,8 @@ export function demoData(today = new Date()): Data {
     rec('Assistant IA', -2160, 'Abonnements', card, 28),
     rec('Musique en ligne', -1099, 'Abonnements', paypal, 12),
     rec('Salle de sport', -2999, 'Abonnements', checking, 3),
+    rec('Nom de domaine', -1199, 'Abonnements', card, 2, { frequency: 'yearly', months: [9] }),
+    rec('Eau', -4500, 'Charges', checking, 15, { frequency: 'quarterly', months: quarterMonths(1) }),
   ]
 
   const debt = { id: uid(), kind: 'installments' as const, label: 'Casque audio', counterparty: 'PayPal', totalCents: 9996, installments: 4, installmentCents: 2499, startDate: dateOf(-2, 20), categoryId: catId('Plaisir'), archived: false }
@@ -84,14 +88,13 @@ export function demoData(today = new Date()): Data {
   for (let m = FIRST; m <= 0; m++) {
     op({ date: dateOf(m - 1, 28), accountId: checking, amountCents: cents(1850, 2050), label: 'Salaire', categoryId: catId('Salaire') })
     for (const r of recurrings) {
+      if (!recurringDue(r, dateOf(m, 1).slice(0, 7))) continue
       const date = dateOf(m, r.day)
       if (date > todayIso && m === 0) op({ date, accountId: r.accountId, amountCents: r.amountCents, label: r.label, categoryId: r.categoryId, status: 'planned', source: 'recurring', recurringId: r.id })
       else op({ date, accountId: r.accountId, amountCents: r.amountCents, label: r.label, categoryId: r.categoryId, source: 'recurring', recurringId: r.id })
     }
-    let cardTotal = 2160
-    const cardOp = (dom: number, amount: number, label: string, category: string, extra: Partial<Operation> = {}) => {
-      if (op({ date: dateOf(m, dom), accountId: card, amountCents: -amount, label, categoryId: catId(category), ...extra })) cardTotal += amount
-    }
+    const cardOp = (dom: number, amount: number, label: string, category: string, extra: Partial<Operation> = {}) =>
+      op({ date: dateOf(m, dom), accountId: card, amountCents: -amount, label, categoryId: catId(category), ...extra })
     for (let i = 0; i < 5; i++) cardOp(2 + i * 6, cents(8, 75), pick(SHOPS), 'Courses')
     for (let i = 0; i < 2; i++) cardOp(4 + i * 11, cents(12, 45), pick(FOOD), 'Resto / Bar')
     cardOp(9, cents(15, 60), 'Carburant', 'Transport')
@@ -99,6 +102,9 @@ export function demoData(today = new Date()): Data {
     if (m % 3 === 0) cardOp(14, cents(18, 35), 'Pharmacie', 'Santé')
     if (m % 4 === 1) cardOp(22, cents(30, 90), 'Réparation imprévue du chauffe-eau de la salle de bains (intervention en urgence un dimanche)', 'Imprévu', { note: 'Facture gardée dans le dossier logement' })
     cardOp(25, 4620, 'Courses partagées', 'Courses', { shareAccountId: tricount, shareCents: 2310 })
+    // Fin de mois : le compte chèque solde l'en-cours de la carte (tous les achats carte du mois).
+    const month = dateOf(m, 1).slice(0, 7)
+    const cardTotal = -d.operations.filter((o) => o.accountId === card && o.status === 'done' && o.date.startsWith(month)).reduce((t, o) => t + o.amountCents, 0)
     if (m < 0) transfer(dateOf(m, 31), checking, card, cardTotal, 'Prélèvement carte (débit différé)')
 
     op({ date: dateOf(m, 27), accountId: paypal, amountCents: -600, label: 'Soutien créateur', categoryId: catId('Abonnements') })

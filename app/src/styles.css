@@ -88,7 +88,7 @@ h1 { margin: 0; font-size: 38px; font-weight: 800; letter-spacing: -0.035em; lin
 
 /* Champs */
 .fl { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 0; }
-.fl .selw, .fl .seg, .fl input { text-transform: none; letter-spacing: 0; }
+.fl .selw, .fl .seg, .fl .seg button, .fl input { text-transform: none; letter-spacing: 0; }
 .qin { height: 42px; border: 0; outline: none; border-radius: 12px; background: var(--card-2); padding: 0 14px; font-size: 14px; font-weight: 600; color: var(--ink); min-width: 0; width: 100%; text-transform: none; letter-spacing: 0; }
 .qin:focus, textarea.qin:focus { box-shadow: inset 0 0 0 1px var(--accent); }
 textarea.qin { height: auto; padding: 10px 14px; resize: none; font-weight: 500; }
@@ -156,3 +156,15 @@ table.t tbody tr.in { animation: rowin .38s ease both; }
 .acc.jig { animation: jig .35s ease-in-out infinite alternate; cursor: grab; }
 .acc.jig.odd { animation-delay: .15s; }
 @keyframes jig { from { transform: rotate(-0.25deg); } to { transform: rotate(0.25deg); } }
+
+/* Interrupteur (Actif), pastille qui glisse */
+.sw { position: relative; width: 40px; height: 22px; border: 0; border-radius: 999px; background: var(--line-2); transition: background .15s; flex: 0 0 auto; }
+.sw span { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); transition: transform .15s; }
+.sw.on { background: var(--accent); }
+.sw.on span { transform: translateX(18px); }
+/* Calendrier des jours de prélèvement */
+.cal { height: 46px; border: 0; border-radius: 12px; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.cal:not(:disabled):hover { background: var(--card-2); color: var(--ink); }
+.cal:disabled { opacity: 1; cursor: default; color: var(--faint); }
+.cal.on { background: var(--accent-bg); box-shadow: inset 0 0 0 1px var(--accent-ring); color: var(--ink); }
+.cal i { width: 5px; height: 5px; border-radius: 50%; }
