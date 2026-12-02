@@ -10,7 +10,7 @@ import { Modal, Select } from '../ui'
 import { isoDay } from '../data/demo'
 import { accountShort } from './Operations'
 
-export type DialogMode = { mode: 'new' } | { mode: 'edit' | 'duplicate'; id: string; focus?: 'note' | 'debt' }
+export type DialogMode = { mode: 'new'; shareAccountId?: string } | { mode: 'edit' | 'duplicate'; id: string; focus?: 'note' | 'debt' }
 type Kind = Operation['kind']
 const VOLETS = [
   { value: 'perso', label: 'Perso', color: 'var(--ink-2)' }, { value: 'business', label: 'Entreprise', color: 'var(--violet)' },
@@ -37,7 +37,7 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
   const [accountId, setAccountId] = useState(from?.accountId ?? defaultAccount)
   const [toAccountId, setToAccountId] = useState(to?.accountId ?? '')
   const [volet, setVolet] = useState<Operation['volet']>(from?.volet ?? 'perso')
-  const [shareAccountId, setShareAccountId] = useState(from?.shareAccountId ?? '')
+  const [shareAccountId, setShareAccountId] = useState(from?.shareAccountId ?? (mode.mode === 'new' ? mode.shareAccountId ?? '' : ''))
   const [share, setShare] = useState(from?.shareCents ? editCents(from.shareCents) : '')
   const [debtId, setDebtId] = useState(from?.debtId ?? '')
   const [note, setNote] = useState(from?.note ?? '')
@@ -47,7 +47,9 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
   useEffect(() => { if (mode.mode !== 'new' && mode.focus === 'note') noteRef.current?.focus() }, [mode])
 
   const cents = parseAmount(amount) ?? 0
-  const shareCents = parseAmount(share) ?? 0
+  // Part de l'autre : saisie, sinon le partage par défaut (Paramètres, 50 %) du montant.
+  const defaultShare = cents ? Math.round(cents * data.settings.entry.defaultSharePct / 100) : 0
+  const shareCents = share ? parseAmount(share) ?? 0 : defaultShare
   const suggestion = data.settings.entry.autocomplete && labelFocus && label ? labelSuggestion(data, month, label) : null
   const errors = {
     amount: cents <= 0 ? 'Montant obligatoire' : '',
@@ -176,7 +178,7 @@ export default function OperationDialog({ mode, month, onClose }: { mode: Dialog
             options={[{ value: '', label: 'Non partagée' }, ...shared.map((a) => ({ value: a.id, label: a.name }))]} /></div>
           <label className="fl">Part de l’autre
             <div style={{ position: 'relative' }}>
-              <input className={bad('share')} inputMode="decimal" disabled={!shareAccountId} value={shareAccountId ? share : ''} onChange={money(setShare)} style={{ textAlign: 'right', paddingRight: 30 }} />
+              <input className={bad('share')} inputMode="decimal" disabled={!shareAccountId} value={shareAccountId ? share || (defaultShare ? editCents(defaultShare) : '') : ''} onChange={money(setShare)} style={{ textAlign: 'right', paddingRight: 30 }} />
               <span style={{ position: 'absolute', right: 12, top: 0, height: 42, display: 'flex', alignItems: 'center', color: 'var(--muted)', fontWeight: 800 }}>€</span>
             </div>
           </label>

@@ -7,6 +7,7 @@ const Operations = lazy(() => import('./pages/Operations'))
 const Accounts = lazy(() => import('./pages/Accounts'))
 const Recurrents = lazy(() => import('./pages/Recurrents'))
 const Budget = lazy(() => import('./pages/Budget'))
+const Debts = lazy(() => import('./pages/Debts'))
 
 const NAV: { id: Page; label: string }[] = [
   { id: 'accueil', label: 'Accueil' }, { id: 'operations', label: 'Opérations' }, { id: 'budget', label: 'Budget' },
@@ -58,7 +59,7 @@ export default function App() {
         )}
         {data && (
           <Suspense fallback={null}>
-            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
+            {page === 'operations' ? <Operations /> : page === 'comptes' ? <Accounts /> : page === 'recurrents' ? <Recurrents /> : page === 'budget' ? <Budget /> : page === 'dettes' ? <Debts /> : <div className="head"><h1>{TITLES[page]}</h1></div>}
           </Suspense>
         )}
       </main>

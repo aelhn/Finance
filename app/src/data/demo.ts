@@ -40,6 +40,7 @@ export function demoData(today = new Date()): Data {
   acc('Parts sociales', 'shares', 1500, { institution: 'Banque' })
   const tricount = acc('Tricount Maison', 'shared', 0)
   const friend = acc('Prêt de Camille', 'debt', 0)
+  const lent = acc('Avance à Max', 'debt', 0)
 
   const op = (o: Partial<Operation> & Pick<Operation, 'date' | 'accountId' | 'amountCents' | 'label'>): Operation | null => {
     if (o.date > todayIso && o.status !== 'planned') return null // pas d'opération passée dans le futur
@@ -77,6 +78,12 @@ export function demoData(today = new Date()): Data {
   d.debts.push(loan)
   transfer(dateOf(-5, 3), friend, checking, 25000, 'Prêt de Camille')
   transfer(dateOf(-1, 2), checking, friend, 10000, 'Remboursement Camille')
+  // Prêt accordé : 100 € avancés à un ami (on me doit).
+  d.debts.push({ id: uid(), kind: 'loan', label: 'Avance à Max', counterparty: 'Max', accountId: lent, totalCents: 10000, startDate: dateOf(-1, 12), archived: false })
+  transfer(dateOf(-1, 12), checking, lent, 10000, 'Avance à Max')
+  // Paiement en 3 fois : une échéance passée.
+  const chair = { id: uid(), kind: 'installments' as const, label: 'Chaise de bureau', counterparty: 'PayPal', totalCents: 12000, installments: 3, installmentCents: 4000, startDate: dateOf(-1, 5), categoryId: catId('Imprévu'), archived: false }
+  d.debts.push(chair)
 
   const asset = { id: uid(), name: 'ETF Monde', isin: 'FR0000000001', kind: 'etf' as const, accountId: pea, monthlyTargetCents: 10000, color: '#7FCB9A' }
   d.assets.push(asset)
@@ -136,6 +143,7 @@ export function demoData(today = new Date()): Data {
   for (let m = FIRST; m <= 0; m++) for (const [name, cents] of ENVELOPES) d.budgets.push({ id: uid(), month: dateOf(m, 1).slice(0, 7), categoryId: catId(name), amountCents: cents })
   // Paiement en 4 fois : trois échéances passées.
   for (const m of [-2, -1, 0]) op({ date: dateOf(m, 20), accountId: paypal, amountCents: -2499, label: 'Casque audio', categoryId: catId('Plaisir'), debtId: debt.id })
+  op({ date: dateOf(-1, 5), accountId: paypal, amountCents: -4000, label: 'Chaise de bureau', categoryId: catId('Imprévu'), debtId: chair.id })
   d.prices.push({ assetId: asset.id, date: todayIso, close: Math.round(price * 1.02 * 1e4) / 1e4, source: 'api' })
   return d
 }
