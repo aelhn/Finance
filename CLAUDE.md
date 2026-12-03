@@ -50,6 +50,16 @@ TypeScript, Electron, React, Vite, Zustand, zod, date-fns, lucide-react, ECharts
 - Fichiers : relire un fichier en entier avant de le réécrire, petites modifications par édition, jamais de boucle d'écritures qui échoue.
 - README du dépôt : **même présentation que Workflow** (bloc centré icône + titre + accroche + badges, Aperçu en captures, Ce que fait l'appli, Données, Démarrer, Stack, Arborescence, Avancement). Captures générées par l'appli avec des données de démonstration.
 
+## Reprise et imports faits avec Claude
+Règles fixées avec Axel pendant la reprise de l'historique ; à appliquer quand il envoie les relevés d'un mois (banque + PayPal, + Fortuneo s'il y en a). Elles ne valent pas pour sa saisie manuelle dans l'appli.
+- **On suit l'argent qui part et qui arrive**, pas son chemin. La banque fait foi pour les soldes ; une saisie de ses Excel sans ligne bancaire n'est pas ajoutée, sauf pour détailler un débit global (carte sans détail, virement vers une autre plateforme).
+- **PayPal est un intermédiaire** : ses achats et paiements reçus vont sur le compte chèque, « via PayPal » en note ; aucun virement chèque ↔ PayPal. Rapprochement PayPal ↔ banque au montant, à 1 ou 2 jours près.
+- **Paiement en plusieurs fois** : une dette « en N fois » dont le titre est l'**objet** (pas la boutique, qui va dans Organisme) ; échéances « Objet k/N », numérotées dans l'ordre des dates, sur le compte qui paie (la carte si PayPal est alimenté par la carte). Acompte et solde d'une précommande = deux dettes (« · acompte », « · balance »).
+- **Notes de ses Excel** : « k/N » ou « Nx » = échéances ; « xN » seul = quantité ; « cadeau … 1/4 », « trajet … 1/4 » = quantités. Sa catégorie et sa note l'emportent sur les règles.
+- **Carte à débit différé** : un achat passé après l'arrêté (avant-dernier jour ouvré du mois) compte dans le mois suivant (`budgetMonth`).
+- **Virement vers Revolut** = dépense, catégorie Imprévu.
+- Ne modifier que les lignes qu'Axel désigne ; proposer avant de remanier en masse. Un écart de solde ne devient jamais une notification.
+
 ## Limites
 - **Demander** : nouvelle dépendance, changement de schéma, suppression de données, nouvelle source de cours / indices.
 - **Jamais** : données perso dans le dépôt · écraser un JSON invalide · supprimer les sauvegardes · se connecter aux banques (la synchro DSP2 est une idée pour plus tard, cahier 14 bis) · valeurs de marché inventées · présenter une simulation comme un conseil.
