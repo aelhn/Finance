@@ -11,7 +11,7 @@ import ImportDialog from './ImportDialog'
 import OperationDialog from './OperationDialog'
 import { DebtDialog, PayDialog, RepayDialog, SettleDialog } from './DebtDialogs'
 
-type Filter = 'current' | 'owed' | 'owe' | 'settled'
+type Filter = 'current' | 'owed' | 'settled' // « Je dois » retiré : c'est déjà « En cours »
 const GROUPS: { kind: Item['kind']; label: string }[] = [{ kind: 'tricount', label: 'Tricount' }, { kind: 'installments', label: 'Paiements en plusieurs fois' }, { kind: 'loan', label: 'Prêts' }]
 const STATUS: Record<Row['status'], [string, string]> = {
   open: ['Ouvert', 'var(--ink-2)'], settled: ['Soldé', 'var(--faint)'], refund: ['Remboursement', 'var(--accent-soft)'], paid: ['Payée', 'var(--green)'],
@@ -20,13 +20,13 @@ const STATUS: Record<Row['status'], [string, string]> = {
 const initials = (s: string) => s.replace(/^(Tricount|Prêt de|Avance à)\s+/i, '').split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase()
 const short = (day: string) => new Date(`${day}T12:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(day.slice(0, 4) !== String(new Date().getFullYear()) ? { year: 'numeric' } : {}) })
 const isSettled = (i: Item) => i.balanceCents === 0
+const num = (day: string) => `${day.slice(8)}/${day.slice(5, 7)}/${day.slice(2, 4)}` // 01/06/26 : dates de la liste
 
 export default function Debts() {
   const data = useStore((s) => s.data)!
   const update = useStore((s) => s.update)
   const today = isoDay(new Date())
   const [filter, setFilter] = useState<Filter>('current')
-  const [tab, setTab] = useState<'detail' | 'all'>('detail')
   const [selected, setSelected] = useState<string | null>(null)
   const [menu, setMenu] = useState<{ x: number; y: number; item: Item } | null>(null)
   type Dialog = { kind: 'new' } | { kind: 'edit' | 'settle' | 'pay' | 'repay' | 'rename'; item: Item } | { kind: 'share'; accountId: string } | { kind: 'import' }
@@ -34,15 +34,18 @@ export default function Debts() {
 
   const items = useMemo(() => debtItems(data, today), [data, today])
   const accountName = (id: string) => data.accounts.find((a) => a.id === id)?.name ?? '?'
-  const shown = items.filter((i) => filter === 'settled' ? isSettled(i) : !isSettled(i) && (filter === 'current' || (filter === 'owed' ? i.balanceCents > 0 : i.balanceCents < 0)))
+  const shown = items.filter((i) => filter === 'settled' ? isSettled(i) : !isSettled(i) && (filter !== 'owed' || i.balanceCents > 0))
   const current = items.find((i) => i.id === selected) ?? shown[0]
   const owed = items.filter((i) => i.balanceCents > 0).reduce((t, i) => t + i.balanceCents, 0)
   const owe = -items.filter((i) => i.balanceCents < 0).reduce((t, i) => t + i.balanceCents, 0)
   const next = nextInstallment(data, today)
   // Échéancier dans l'ordre ; mouvements d'un Tricount ou d'un prêt du plus récent au plus ancien.
   const rows: Row[] = !current ? [] : current.kind === 'installments' ? schedule(data, current.debt!, accountName) : movements(data, current.account!, accountName).reverse()
-  const allDue = data.debts.filter((x) => x.kind === 'installments' && !x.archived)
-    .flatMap((debt) => schedule(data, debt, accountName).map((r) => ({ ...r, debt }))).sort((a, b) => a.date.localeCompare(b.date))
+  // Paiement en plusieurs fois soldé : on montre ce qu'il a coûté (somme des échéances payées), pas « 0 € ».
+  const paidOf = (i: Item) => -data.operations.filter((o) => o.debtId === i.debt?.id && o.status === 'done').reduce((t, o) => t + o.amountCents, 0)
+  const amountOf = (i: Item) => i.kind === 'installments' && i.balanceCents === 0
+    ? { text: formatCents(paidOf(i)), sub: 'payé', color: undefined }
+    : { text: i.balanceCents ? signedCents(i.balanceCents) : formatCents(0), sub: i.balanceCents > 0 ? 'on me doit' : i.balanceCents < 0 ? 'je dois' : 'soldé', color: i.balanceCents > 0 ? 'var(--green)' : i.balanceCents < 0 ? 'var(--orange)' : 'var(--muted)' }
 
   const remove = (i: Item) => {
     if (i.count > 0) { window.alert('Cet élément a des mouvements : archivez-le plutôt.'); return }
@@ -91,31 +94,32 @@ export default function Debts() {
       <div style={{ display: 'flex', gap: 20, flex: 1, minHeight: 0 }}>
         <section className="panel" style={{ flex: '0 0 460px', padding: '18px 14px', display: 'flex', flexDirection: 'column', gap: 14, minHeight: 0 }}>
           <div className="seg" style={{ background: 'var(--card-2)', alignSelf: 'flex-start' }}>
-            {([['current', 'En cours'], ['owed', 'On me doit'], ['owe', 'Je dois'], ['settled', 'Soldées']] as const).map(([k, l]) => (
+            {([['current', 'En cours'], ['owed', 'On me doit'], ['settled', 'Soldées']] as const).map(([k, l]) => (
               <button key={k} type="button" className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>{l}</button>
             ))}
           </div>
           <div className="scroll" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
             {GROUPS.map((g) => {
-              const list = shown.filter((i) => i.kind === g.kind)
+              // Paiements en plusieurs fois : du plus récent au plus ancien (date du 1er paiement).
+              const list = shown.filter((i) => i.kind === g.kind).sort((a, b) => g.kind === 'installments' ? (b.debt?.startDate ?? '').localeCompare(a.debt?.startDate ?? '') : 0)
               if (!list.length) return null
               return (
                 <div key={g.kind} style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 10 }}>
                   <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--muted)', padding: '6px 10px' }}>{g.label}</span>
                   {list.map((i) => (
-                    <button key={i.id} type="button" className={current?.id === i.id ? 'tier on' : 'tier'} onClick={() => { setSelected(i.id); setTab('detail') }}
+                    <button key={i.id} type="button" className={current?.id === i.id ? 'tier on' : 'tier'} onClick={() => setSelected(i.id)}
                       onContextMenu={(e) => { e.preventDefault(); setMenu({ x: e.clientX, y: e.clientY, item: i }) }}>
                       <span className="badge">{i.kind === 'installments' ? `${i.total ?? '?'}×` : initials(i.label)}</span>
                       <span style={{ display: 'flex', flexDirection: 'column', gap: 4, minWidth: 0, flex: 1 }}>
                         <strong className="ell" title={i.label} style={{ fontSize: 14 }}>{i.label}</strong>
                         <span className="ell" style={{ fontSize: 12, color: 'var(--muted)' }}>
-                          {i.kind === 'installments' ? `${i.paid} / ${i.total ?? '?'} échéances payées` : `${i.count} mouvement${i.count > 1 ? 's' : ''}${i.lastDate ? ` · dernier le ${short(i.lastDate)}` : ''}`}
+                          {i.kind === 'installments' ? `${i.paid} / ${i.total ?? '?'} échéances payées · ${num(i.debt!.startDate)}` : `${i.count} mouvement${i.count > 1 ? 's' : ''}${i.lastDate ? ` · dernier le ${num(i.lastDate)}` : ''}`}
                         </span>
                         {i.kind === 'installments' && i.total && <span className="bar" style={{ minWidth: 0, height: 4 }}><span style={{ width: `${((i.paid ?? 0) / i.total) * 100}%`, background: 'var(--accent)' }} /></span>}
                       </span>
                       <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 4, flex: '0 0 auto' }}>
-                        <strong style={{ color: i.balanceCents > 0 ? 'var(--green)' : i.balanceCents < 0 ? 'var(--orange)' : 'var(--muted)', whiteSpace: 'nowrap' }}>{i.balanceCents ? signedCents(i.balanceCents) : formatCents(0)}</strong>
-                        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>{i.balanceCents > 0 ? 'on me doit' : i.balanceCents < 0 ? 'je dois' : 'soldé'}</span>
+                        <strong style={{ color: amountOf(i).color, whiteSpace: 'nowrap' }}>{amountOf(i).text}</strong>
+                        <span style={{ fontSize: 11, fontWeight: 700, color: 'var(--muted)' }}>{amountOf(i).sub}</span>
                       </span>
                     </button>
                   ))}
@@ -127,11 +131,7 @@ export default function Debts() {
         </section>
 
         <section className="panel" style={{ flex: '1 1 auto', minWidth: 0, padding: '18px 24px', display: 'flex', flexDirection: 'column', gap: 16, minHeight: 0 }}>
-          <div className="seg" style={{ background: 'var(--card-2)', alignSelf: 'flex-start' }}>
-            <button type="button" className={tab === 'detail' ? 'on' : ''} onClick={() => setTab('detail')}>Détail</button>
-            <button type="button" className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>Toutes les échéances</button>
-          </div>
-          {tab === 'detail' && current && (
+          {current && (
             <>
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 16 }}>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0, flex: 1 }}>
@@ -147,10 +147,8 @@ export default function Debts() {
                   </span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end' }}>
-                  <strong style={{ fontSize: 30, fontWeight: 800, color: current.balanceCents > 0 ? 'var(--green)' : current.balanceCents < 0 ? 'var(--orange)' : 'var(--muted)', whiteSpace: 'nowrap' }}>
-                    {current.balanceCents ? signedCents(current.balanceCents) : formatCents(0)}
-                  </strong>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>{current.balanceCents > 0 ? 'on me doit' : current.balanceCents < 0 ? 'je dois' : 'soldé'}</span>
+                  <strong style={{ fontSize: 30, fontWeight: 800, color: amountOf(current).color, whiteSpace: 'nowrap' }}>{amountOf(current).text}</strong>
+                  <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--muted)' }}>{amountOf(current).sub}</span>
                 </div>
               </div>
               {current.kind === 'installments' && current.total && (
@@ -175,8 +173,7 @@ export default function Debts() {
               <Movements rows={rows} />
             </>
           )}
-          {tab === 'detail' && !current && <span style={{ color: 'var(--muted)', fontSize: 14 }}>Aucune dette ni créance</span>}
-          {tab === 'all' && <Movements rows={allDue.map((r) => ({ ...r, label: `${r.debt.label} · ${r.label}` }))} />}
+          {!current && <span style={{ color: 'var(--muted)', fontSize: 14 }}>Aucune dette ni créance</span>}
         </section>
       </div>
 
