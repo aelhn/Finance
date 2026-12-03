@@ -93,7 +93,8 @@ export function recognize(d: Data, parsed: Parsed, accountOf: Record<string, str
     const accountId = accountOf[line.accountKey]
     if (!accountId) throw new Error(`compte du fichier « ${line.accountKey} » non associé`)
     const account = accounts.get(accountId)!
-    const { label, explain } = cleanLabel(line, d.settings.intermediaries)
+    // Tricount : la description de la dépense est le libellé (le payeur va en note, voir apply.ts).
+    const { label, explain } = line.hint?.startsWith('tricount') ? { label: line.raw.trim(), explain: undefined } : cleanLabel(line, d.settings.intermediaries)
     const p: Proposal = { line, ref: refs[i], accountId, label, kind: line.amountCents < 0 ? 'expense' : 'income', volet: 'perso', by: 'none', status: 'review', explain }
     if (line.details && line.hint === 'tricount_expense') p.categoryId = catName.get(TRICOUNT[line.details] ?? '')
 

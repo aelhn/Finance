@@ -14,7 +14,9 @@ export function applyImport(d: Data, parsed: Parsed, proposals: Proposal[], file
 
   proposals.forEach((p, i) => {
     const { line } = p
-    const base = { date: line.date, label: p.label, volet: p.volet, ...(line.details ? { note: line.details } : {}) }
+    // Tricount : en note le payeur quand ce n'est pas moi (la catégorie Tricount de `details` ne sert qu'à reconnaître).
+    const note = line.hint?.startsWith('tricount') ? (line.share && !line.share.paidByMe && line.counterparty ? `payé par ${line.counterparty}` : undefined) : line.details
+    const base = { date: line.date, label: p.label, volet: p.volet, ...(note ? { note } : {}) }
     if (p.status === 'ignored' || p.status === 'duplicate') return
 
     if (p.status === 'matched' && p.matchId) {

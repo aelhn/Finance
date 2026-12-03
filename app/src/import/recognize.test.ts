@@ -114,13 +114,14 @@ describe('reconnaissance', () => {
     const courses = op({ date: '2026-11-02', accountId: ids.card, amountCents: -4620, label: 'Supermarche', categoryId: cat('Courses') })
     const p = parsed([
       line('tricount', '2026-11-02', 2310, 'Courses', { hint: 'tricount_expense', share: { totalCents: 4620, myCents: 2310, paidByMe: true } }),
-      line('tricount', '2026-11-03', -1500, 'Restaurant', { hint: 'tricount_expense', details: 'FOOD_AND_DRINK', share: { totalCents: 3000, myCents: 1500, paidByMe: false } }),
+      line('tricount', '2026-11-03', -1500, 'Restaurant', { hint: 'tricount_expense', details: 'FOOD_AND_DRINK', counterparty: 'Sam', share: { totalCents: 3000, myCents: 1500, paidByMe: false } }),
     ], 'tricount')
     const ps = recognize(d, p, { tricount: ids.tricount })
     expect(summary(ps)).toEqual(['matched/existing', 'review/none'])
     expect(ps[1].categoryId).toBe(cat('Resto / Bar'))
     const next = applyImport(d, p, ps.map((x) => ({ ...x, status: x.status === 'review' ? 'new' : x.status })), 'tricount.csv')
     expect(next.operations.find((o) => o.id === courses.id)).toMatchObject({ shareAccountId: ids.tricount, shareCents: 2310 })
+    expect(next.operations.find((o) => o.accountId === ids.tricount)).toMatchObject({ label: 'Restaurant', note: 'payé par Sam' }) // la description, pas le payeur
     expect(balance(next, ids.tricount, '2026-11-30')).toBe(810)
     expect(monthStats(next, '2026-11').expenseCents).toBe(3810)
   })

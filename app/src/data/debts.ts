@@ -46,7 +46,8 @@ export function movements(d: Data, account: Account, accountName: (id: string) =
       const detail = o.amountCents < 0 ? `Virement sur ${where}` : `Virement depuis ${where}`
       return { date: o.date, label: o.label, detail, effectCents: o.amountCents, status: account.type === 'shared' ? 'refund' : Math.sign(o.amountCents) !== firstSign ? 'repaid' : o.amountCents < 0 ? 'received' : 'lent', opId: o.id }
     }
-    return { date: o.date, label: o.label, detail: account.type === 'shared' ? `Payé par l’autre · ma part ${fmt(o.amountCents)}` : 'Ajustement', effectCents: o.amountCents, status: 'open', opId: o.id }
+    const payer = /payé par ([^·)]+)/i.exec(o.note ?? '')?.[1].trim()
+    return { date: o.date, label: o.label, detail: account.type === 'shared' ? `Payé par ${payer ?? 'l’autre'} · ma part ${fmt(o.amountCents)}` : 'Ajustement', effectCents: o.amountCents, status: 'open', opId: o.id }
   })
   // Lignes réglées : celles qui précèdent le dernier moment où le solde est revenu à 0.
   let running = account.openingBalanceCents, settledUpTo = -1
