@@ -53,7 +53,8 @@ export function SaleDialog({ id, onClose }: { id?: string; onClose: () => void }
     if (error) return
     const sale: Sale = { id: old?.id ?? uid(), date, label: label.trim(), channel, amountCents: cents, declared, ...(note.trim() ? { note: note.trim() } : {}), ...(old?.invoiceId ? { invoiceId: old.invoiceId } : {}) }
     // Modifier un côté propose de mettre l'autre à jour (cahier 4.7).
-    const syncOp = linked && (linked.amountCents !== cents || linked.date !== date) && window.confirm('Mettre aussi à jour le revenu lié dans Opérations (montant et date) ?')
+    // Seulement si on a changé le montant ou la date de la vente (le revenu lié peut être daté d'un jour d'écart).
+    const syncOp = linked && old && (old.amountCents !== cents || old.date !== date) && window.confirm('Mettre aussi à jour le revenu lié dans Opérations (montant et date) ?\n\nAnnuler : seule la vente est modifiée.')
     update((d) => {
       let next = { ...d, sales: old ? d.sales.map((s) => (s.id === sale.id ? sale : s)) : [...d.sales, sale] }
       if (syncOp) next = { ...next, operations: next.operations.map((o) => (o.id === linked!.id ? { ...o, amountCents: cents, date } : o)) }

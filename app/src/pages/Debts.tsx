@@ -45,7 +45,7 @@ export default function Debts() {
   const paidOf = (i: Item) => -data.operations.filter((o) => o.debtId === i.debt?.id && o.status === 'done').reduce((t, o) => t + o.amountCents, 0)
   const amountOf = (i: Item) => i.kind === 'installments' && i.balanceCents === 0
     ? { text: formatCents(paidOf(i)), sub: 'payé', color: undefined }
-    : { text: i.balanceCents ? signedCents(i.balanceCents) : formatCents(0), sub: i.balanceCents > 0 ? 'on me doit' : i.balanceCents < 0 ? 'je dois' : 'soldé', color: i.balanceCents > 0 ? 'var(--green)' : i.balanceCents < 0 ? 'var(--orange)' : 'var(--muted)' }
+    : { text: i.balanceCents ? signedCents(i.balanceCents) : formatCents(0), sub: i.kind === 'installments' && i.debt ? `reste sur ${formatCents(i.debt.totalCents)}` : i.balanceCents > 0 ? 'on me doit' : i.balanceCents < 0 ? 'je dois' : 'soldé', color: i.balanceCents > 0 ? 'var(--green)' : i.balanceCents < 0 ? 'var(--orange)' : 'var(--muted)' }
 
   const remove = (i: Item) => {
     if (i.count > 0) { window.alert('Cet élément a des mouvements : archivez-le plutôt.'); return }
@@ -142,7 +142,7 @@ export default function Debts() {
                     </span>
                   </div>
                   <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-                    {current.kind === 'installments' ? `${current.debt!.counterparty} · ${current.total ?? '?'} × ${formatCents(current.debt!.installmentCents ?? 0)}`
+                    {current.kind === 'installments' ? `${current.debt!.counterparty} · ${current.total ?? '?'} × ${formatCents(current.debt!.installmentCents ?? 0)} (${formatCents(current.debt!.totalCents)})`
                       : current.kind === 'loan' ? `${formatCents(current.debt!.totalCents)} le ${short(current.debt!.startDate)}` : `Partage par défaut ${data.settings.entry.defaultSharePct} %`}
                   </span>
                 </div>
@@ -155,7 +155,7 @@ export default function Debts() {
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
                     <span style={{ color: 'var(--ink-2)' }}>{current.paid} échéance{(current.paid ?? 0) > 1 ? 's' : ''} payée{(current.paid ?? 0) > 1 ? 's' : ''} sur {current.total}</span>
-                    <strong>Reste {formatCents(-current.balanceCents)}</strong>
+                    <strong>Reste {formatCents(-current.balanceCents)} sur {formatCents(current.debt!.totalCents)}</strong>
                   </div>
                   <span className="bar" style={{ minWidth: 0 }}><span style={{ width: `${((current.paid ?? 0) / current.total) * 100}%`, background: 'var(--accent)' }} /></span>
                 </div>
