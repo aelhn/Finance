@@ -34,6 +34,8 @@ describe('éléments en attente', () => {
     d.debts.push({ id: 'casque', kind: 'installments', label: 'Casque', counterparty: 'PayPal', totalCents: 9000, installments: 3, installmentCents: 3000, startDate: '2026-10-15', archived: false })
     expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'installment', label: 'Casque · Échéance 1 / 3', date: '2026-10-15', amountCents: 3000 }])
     expect(pendingItems(d, '2026-10-01')).toEqual([])
+    d.debts[0].closedOn = '2026-11-01' // soldée (payée ailleurs) : plus de relance
+    expect(pendingItems(d, '2026-11-20')).toEqual([])
   })
 
   it('versement sur le PEA sans achat de titres derrière (à partir de 10 €)', () => {

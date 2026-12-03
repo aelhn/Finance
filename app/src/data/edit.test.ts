@@ -25,6 +25,15 @@ describe('lignes du mois', () => {
     expect(monthRows(data, '2026-10')).toEqual([])
   })
 
+  it('virement dont l’autre côté est le mois d’avant (PayPal le 28, banque le 1er) : toujours un virement', () => {
+    const { d, checking, livret } = world()
+    const data = saveDraft(d, { kind: 'transfer', date: '2026-11-28', amountCents: 199, label: 'PayPal', accountId: checking, toAccountId: livret, volet: 'perso' }).data
+    const out = data.operations.find((o) => o.amountCents < 0)!
+    out.date = '2026-12-01'
+    expect(monthRows(data, '2026-12').map((r) => [r.op.date, r.op.amountCents, r.to?.accountId])).toEqual([['2026-12-01', -199, livret]])
+    expect(monthRows(data, '2026-11').map((r) => [r.op.date, r.op.amountCents, r.to?.accountId])).toEqual([['2026-11-28', -199, livret]]) // novembre : la date de novembre
+  })
+
   it('solde après chaque opération, par compte, dans l’ordre des dates puis de saisie', () => {
     const { d, checking } = world()
     let data = d

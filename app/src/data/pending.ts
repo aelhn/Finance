@@ -25,7 +25,7 @@ export function pendingItems(d: Data, today: string): Pending[] {
   if (uncategorized.length) out.push({ kind: 'categorize', count: uncategorized.length, firstId: uncategorized[0].id, month: uncategorized[0].date.slice(0, 7) })
   for (const r of urssafRows(d, today).filter((x) => x.status === 'late' || x.status === 'due'))
     out.push({ kind: 'urssaf', key: r.period.key, label: r.period.label, dueDate: r.period.dueDate, amountCents: r.estimatedCents, late: r.status === 'late' })
-  for (const debt of d.debts.filter((x) => x.kind === 'installments' && !x.archived)) {
+  for (const debt of d.debts.filter((x) => x.kind === 'installments' && !x.archived && !x.closedOn)) { // soldée : plus rien à réclamer
     const due = schedule(d, debt, () => '').find((r) => r.status === 'due')
     if (due && due.date <= today) out.push({ kind: 'installment', debtId: debt.id, label: `${debt.label} · ${due.label}`, date: due.date, amountCents: due.effectCents })
   }

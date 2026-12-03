@@ -87,7 +87,7 @@ export default function Operations() {
         case 'label': return fold(r.op.label)
         case 'category': return fold(catLabel(r))
         case 'account': return fold(accLabel(r))
-        case 'balance': return after.get(r.op.id) ?? -Infinity
+        case 'balance': return after.get((r.here ?? r.op).id) ?? -Infinity
         default: return r.op.date
       }
     }
@@ -239,7 +239,7 @@ export default function Operations() {
                   <tbody key={shown}>
                     {rows.map((r, i) => (
                       <OpRow key={r.op.id} r={r} data={data} span={spans[i]} merged={byDate} delay={Math.min(i, 12) * 0.025}
-                        selected={sel.includes(r.op.id)} balance={after.get(r.op.id)} cat={cats.get(r.op.categoryId ?? '')} catText={catLabel(r)} accText={accLabel(r)}
+                        selected={sel.includes(r.op.id)} incoming={!!account && r.to?.accountId === account} balance={after.get((r.here ?? r.op).id)} cat={cats.get(r.op.categoryId ?? '')} catText={catLabel(r)} accText={accLabel(r)}
                         onPick={(e) => pick(e, r.op.id)} onOpen={() => setDialog({ mode: 'edit', id: r.op.id })} onConfirm={() => confirm([r.op.id])}
                         onMenu={(e) => { e.preventDefault(); if (!sel.includes(r.op.id)) { anchor.current = r.op.id; setSel([r.op.id]) } setMenu({ x: e.clientX, y: e.clientY }) }} />
                     ))}
@@ -276,15 +276,16 @@ export default function Operations() {
   )
 }
 
-function OpRow({ r, data, span, merged, delay, selected, balance, cat, catText, accText, onPick, onOpen, onMenu, onConfirm }: {
-  r: Row; data: Data; span: number; merged: boolean; delay: number; selected: boolean; balance?: number
+function OpRow({ r, data, span, merged, delay, selected, incoming, balance, cat, catText, accText, onPick, onOpen, onMenu, onConfirm }: {
+  r: Row; data: Data; span: number; merged: boolean; delay: number; selected: boolean; incoming: boolean; balance?: number
   cat?: { color: string }; catText: string; accText: string
   onPick: (e: React.MouseEvent) => void; onOpen: () => void; onMenu: (e: React.MouseEvent) => void; onConfirm: () => void
 }) {
   const { op } = r
   const planned = op.status === 'planned'
   const transfer = !!r.to
-  const amount = transfer ? formatCents(-op.amountCents) : signedCents(op.amountCents)
+  // Virement : − côté compte qui paie ; + seulement quand on regarde le compte qui reçoit.
+  const amount = signedCents(transfer && incoming ? -op.amountCents : op.amountCents)
   const amountColor = planned ? undefined : op.amountCents > 0 && !transfer ? 'var(--green)' : transfer ? 'var(--ink-2)' : undefined
   const badges: string[] = []
   if (op.recurringId) badges.push('Récurrent')

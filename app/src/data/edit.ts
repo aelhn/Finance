@@ -6,7 +6,7 @@ import { uid, type Data, type Operation, type Recurring } from './schema'
 export const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
 
 /** Une ligne du tableau : une opération, ou les deux côtés d'un virement (montant positif, de → vers). */
-export type Row = { op: Operation; to?: Operation }
+export type Row = { op: Operation; to?: Operation; here?: Operation } // here : côté du mois affiché si l'autre est dans un autre mois
 
 /** Lignes d'un mois budgétaire, prévues comprises ; un virement = une seule ligne (côté sortie). */
 export function monthRows(d: Data, month: string): Row[] {
@@ -17,9 +17,13 @@ export function monthRows(d: Data, month: string): Row[] {
     if (!o.transferId) { rows.push({ op: o }); continue }
     pairs.set(o.transferId, [...(pairs.get(o.transferId) ?? []), o])
   }
-  for (const [a, b] of pairs.values()) {
-    if (!b) rows.push({ op: a }) // autre côté dans un autre mois (rare) : affiché seul
-    else rows.push(a.amountCents < 0 ? { op: a, to: b } : { op: b, to: a })
+  for (const [a, found] of pairs.values()) {
+    // Autre côté dans un autre mois (PayPal débité le 28, banque le 1er) : on va le chercher, ça reste un virement.
+    // Chaque mois n'affiche que ses dates : la ligne prend la date (et le solde) du côté qui tombe dans ce mois.
+    const b = found ?? d.operations.find((x) => x.transferId === a.transferId && x !== a)
+    if (!b) rows.push({ op: a })
+    else if (found || a.amountCents < 0) rows.push(a.amountCents < 0 ? { op: a, to: b } : { op: b, to: a })
+    else rows.push({ op: { ...b, date: a.date }, to: a, here: a })
   }
   return rows
 }
