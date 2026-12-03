@@ -1,7 +1,7 @@
 // Éléments en attente (cloche à côté du logo ; plus tard le widget « À faire » de l'Accueil) : ce que l'appli a proposé
 // ou repéré et qui attend une action. Rien n'est jamais imposé : c'est une liste, chaque ligne mène à l'endroit concerné.
 import { urssafRows } from './business'
-import { balance, investment } from './capital'
+import { investment } from './capital'
 import { schedule } from './debts'
 import type { Data } from './schema'
 
@@ -14,13 +14,14 @@ export type Pending =
   | { kind: 'installment'; debtId: string; label: string; date: string; amountCents: number }
   | { kind: 'invest'; accountId: string; label: string; amountCents: number } // espèces versées sur un placement, achat non saisi
   | { kind: 'deposit'; accountId: string; label: string; amountCents: number } // versement visé du mois pas encore fait
-  | { kind: 'tricount'; accountId: string; label: string; amountCents: number } // Tricount à solder (positif = à récupérer)
 
 export function pendingItems(d: Data, today: string): Pending[] {
   const out: Pending[] = []
   for (const o of d.operations.filter((x) => x.status === 'planned' && x.date <= today && !(x.transferId && x.amountCents > 0)).sort((a, b) => a.date.localeCompare(b.date)))
     out.push({ kind: 'confirm', id: o.id, date: o.date, label: o.label, amountCents: o.amountCents })
-  const uncategorized = d.operations.filter((o) => o.status === 'done' && o.kind !== 'transfer' && !o.categoryId).sort((a, b) => b.date.localeCompare(a.date))
+  // Sans catégorie : seulement depuis le 1er janvier de l'année dernière (l'historique plus ancien n'est pas relancé).
+  const since = `${Number(today.slice(0, 4)) - 1}-01-01`
+  const uncategorized = d.operations.filter((o) => o.status === 'done' && o.kind !== 'transfer' && !o.categoryId && o.date >= since).sort((a, b) => b.date.localeCompare(a.date))
   if (uncategorized.length) out.push({ kind: 'categorize', count: uncategorized.length, firstId: uncategorized[0].id, month: uncategorized[0].date.slice(0, 7) })
   for (const r of urssafRows(d, today).filter((x) => x.status === 'late' || x.status === 'due'))
     out.push({ kind: 'urssaf', key: r.period.key, label: r.period.label, dueDate: r.period.dueDate, amountCents: r.estimatedCents, late: r.status === 'late' })
@@ -41,10 +42,6 @@ export function pendingItems(d: Data, today: string): Pending[] {
     const done = d.operations.some((o) => o.accountId === a.id && o.kind === 'transfer' && o.amountCents > 0 && o.date.startsWith(month) && o.date <= today)
     if (target > 0 && !done) out.push({ kind: 'deposit', accountId: a.id, label: `Versement ${a.name} de ${MONTHS[Number(month.slice(5)) - 1]}`, amountCents: target })
   }
-  for (const a of d.accounts.filter((x) => x.type === 'shared' && !x.archived)) {
-    const b = balance(d, a.id, today)
-    if (b !== 0) out.push({ kind: 'tricount', accountId: a.id, label: `${a.name} ${b > 0 ? 'à récupérer' : 'à rembourser'}`, amountCents: b })
-  }
   return out
 }
 
@@ -58,6 +55,5 @@ export function pendingKey(p: Pending): string {
     case 'installment': return `installment:${p.debtId}:${p.date}`
     case 'invest': return `invest:${p.accountId}:${p.amountCents}`
     case 'deposit': return `deposit:${p.accountId}:${p.label}`
-    case 'tricount': return `tricount:${p.accountId}:${p.amountCents}`
   }
 }

@@ -58,7 +58,7 @@ export function SaleDialog({ id, onClose }: { id?: string; onClose: () => void }
       let next = { ...d, sales: old ? d.sales.map((s) => (s.id === sale.id ? sale : s)) : [...d.sales, sale] }
       if (syncOp) next = { ...next, operations: next.operations.map((o) => (o.id === linked!.id ? { ...o, amountCents: cents, date } : o)) }
       if (!old && accountId) {
-        const category = d.settings.categories.find((c) => c.name === 'Vente STL')
+        const category = d.settings.categories.find((c) => c.volet === 'business' && c.kind === 'income' && !c.archived)
         next = saveDraft(next, { kind: 'income', date, amountCents: cents, label: sale.label, accountId, categoryId: category?.id, volet: declared === 'no' ? 'perso' : 'business' }).data
         const op = next.operations.at(-1)!
         next = { ...next, operations: next.operations.map((o) => (o.id === op.id ? { ...o, saleId: sale.id } : o)) }

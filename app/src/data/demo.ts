@@ -1,6 +1,6 @@
 // Données inventées (dev, aperçu navigateur, captures du README) : aucun nom, montant ni numéro réel.
 // 13 mois d'historique jusqu'à aujourd'hui, avec un exemple de chaque cas du cahier 4.3 : virements internes, débit différé,
-// Tricount, paiement en N fois, prêt, ventes STL, Urssaf, PEA ; le mois en cours a des récurrents « à confirmer ».
+// Tricount, paiement en N fois, prêt, ventes 3D, Urssaf, PEA ; le mois en cours a des récurrents « à confirmer ».
 // Tirages pseudo-aléatoires à graine fixe : mêmes données à chaque lancement (captures stables).
 import { recurringDue } from './edit'
 import { quarterMonths } from './recurrings'
@@ -121,13 +121,13 @@ export function demoData(today = new Date()): Data {
     op({ date: dateOf(m, 11), accountId: tricount, amountCents: -cents(10, 25), label: 'Restaurant (payé par Sam)', categoryId: catId('Resto / Bar') })
     if (m % 4 === 0) transfer(dateOf(m, 26), tricount, checking, 2000, 'Remboursement Tricount')
 
-    // Micro-entreprise : ventes STL sur PayPal, rapatriées sur le compte chèque ; Urssaf chaque trimestre.
+    // Micro-entreprise : ventes 3D sur PayPal, rapatriées sur le compte chèque ; Urssaf chaque trimestre.
     for (let i = 0; i < 1 + Math.floor(rnd() * 3); i++) {
       const date = dateOf(m, 6 + i * 8)
       const sale = { id: uid(), date, label: pick(['Base décor', 'Figurine dragon', 'Buste guerrier', 'Pack accessoires']), channel: pick(d.settings.channels), amountCents: cents(15, 240), declared: (rnd() < 0.9 ? 'yes' : 'no') as 'yes' | 'no' }
       if (date > todayIso) continue
       d.sales.push(sale)
-      op({ date, accountId: paypal, amountCents: sale.amountCents, label: sale.label, categoryId: catId('Vente STL'), volet: 'business', saleId: sale.id })
+      op({ date, accountId: paypal, amountCents: sale.amountCents, label: sale.label, categoryId: catId('Ventes 3D'), volet: 'business', saleId: sale.id })
     }
     transfer(dateOf(m, 25), paypal, checking, cents(60, 160), 'Transfert vers le compte', { volet: 'business' })
 

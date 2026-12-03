@@ -270,18 +270,16 @@ function useTodo(active: boolean, d: Data, today: string): Body | null {
     content: <div className="scroll" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
       {items.map((p) => {
         const [tag, label, amount, when] = pendingLine(p)
-        const tone = (p.kind === 'urssaf' && p.late) || p.kind === 'installment' ? 'var(--orange)' : p.kind === 'tricount' || p.kind === 'deposit' || p.kind === 'invest' ? 'var(--teal)' : 'var(--yellow)'
+        const tone = (p.kind === 'urssaf' && p.late) || p.kind === 'installment' ? 'var(--orange)' : p.kind === 'deposit' || p.kind === 'invest' ? 'var(--teal)' : 'var(--yellow)'
         return (
           <div key={pendingKey(p)} style={{ display: 'flex', alignItems: 'center', gap: 4, borderRadius: 12, background: 'var(--card-2)', paddingLeft: 6 }}>
             <DismissButton onClick={() => dismiss(p)} />
-            <button type="button" className="up grow" onClick={() => follow(p)}
-              style={{ display: 'grid', gridTemplateColumns: '8px minmax(0, 1fr) auto', alignItems: 'center', gap: '2px 12px', padding: '10px 12px 10px 4px', borderRadius: 12, background: 'transparent', border: 0, textAlign: 'left', minWidth: 0 }}>
+            <button type="button" className="grow" onClick={() => follow(p)}
+              style={{ display: 'grid', gridTemplateColumns: '8px minmax(0, 1fr) auto', alignItems: 'center', gap: '2px 12px', padding: '10px 14px 10px 4px', borderRadius: 12, background: 'transparent', border: 0, textAlign: 'left', color: 'inherit', font: 'inherit' }}>
               <Dot color={tone} />
-              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <strong className="ell" title={label} style={{ fontSize: 14 }}>{label}</strong>
-                <span className="ell" style={{ fontSize: 12, color: 'var(--muted)' }}>{when ? `${tag} · ${when}` : tag}</span>
-              </span>
-              <strong style={{ whiteSpace: 'nowrap', fontSize: 14, color: p.kind === 'tricount' && p.amountCents > 0 ? 'var(--green)' : undefined }}>{amount}</strong>
+              <strong className="ell" title={label} style={{ fontSize: 14 }}>{label}</strong>
+              <strong style={{ whiteSpace: 'nowrap', fontSize: 14, textAlign: 'right', }}>{amount}</strong>
+              <span className="ell" style={{ gridColumn: '2 / 4', fontSize: 12, color: 'var(--muted)' }}>{when ? `${tag} · ${when}` : tag}</span>
             </button>
           </div>
         )

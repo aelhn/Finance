@@ -286,7 +286,7 @@ const defaultCategories = (): Category[] => [
   cat('Frais', 'expense', '#939CA8'),
   cat('Urssaf', 'expense', '#C9A0DC', undefined, 'business'),
   cat('Salaire', 'income', '#7FCB9A'),
-  cat('Vente STL', 'income', '#C9A0DC', undefined, 'business'),
+  cat('Ventes 3D', 'income', '#C9A0DC', undefined, 'business'),
   cat('Remboursement', 'income', '#A9C9EC'),
   cat('Intérêts', 'income', '#5FC4B8'),
 ]

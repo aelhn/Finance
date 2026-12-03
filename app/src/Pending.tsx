@@ -61,7 +61,6 @@ export function pendingLine(p: Pending): [string, string, string | undefined, st
     case 'installment': return ['Échéance', p.label, formatCents(p.amountCents), short(p.date)]
     case 'invest': return ['Achat à saisir', p.label, formatCents(p.amountCents), undefined]
     case 'deposit': return ['Versement visé', p.label, formatCents(p.amountCents), undefined]
-    case 'tricount': return ['Tricount', p.label, signedCents(p.amountCents), undefined]
   }
 }
 

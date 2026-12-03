@@ -124,6 +124,19 @@ describe('reconnaissance', () => {
     expect(balance(next, ids.tricount, '2026-11-30')).toBe(810)
     expect(monthStats(next, '2026-11').expenseCents).toBe(3810)
   })
+
+  it('Tricount : mon remboursement devient l’autre côté du virement bancaire déjà importé, sans seconde ligne', () => {
+    const { d, ids, op } = world()
+    const bank = op({ date: '2026-11-10', accountId: ids.checking, amountCents: -2000, label: 'Remboursement tricount' })
+    const p = parsed([line('tricount', '2026-11-11', 2000, 'Remboursement', { hint: 'tricount_reimbursement', share: { totalCents: 2000, myCents: 0, paidByMe: true } })], 'tricount')
+    const ps = recognize(d, p, { tricount: ids.tricount })
+    expect(ps[0].matchId).toBe(bank.id)
+    const next = applyImport(d, p, ps, 'tricount.csv')
+    expect(next.operations).toHaveLength(2)
+    expect(balance(next, ids.checking, '2026-11-30')).toBe(-2000)
+    expect(balance(next, ids.tricount, '2026-11-30')).toBe(2000)
+    expect(parseData(serialize(next)).ok).toBe(true)
+  })
 })
 
 describe('écriture', () => {

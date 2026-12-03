@@ -13,6 +13,7 @@ import ImportDialog from './ImportDialog'
 
 type Kind = 'all' | 'expense' | 'income' | 'transfer'
 type SortKey = 'date' | 'amount' | 'label' | 'category' | 'account' | 'balance'
+const UNCATEGORIZED = '#5B6370' // « À catégoriser » : gris foncé, distinct de toutes les couleurs de catégorie
 const VOLETS = { perso: { label: 'Perso', color: 'transparent' }, business: { label: 'Entreprise', color: 'var(--violet)' }, invest: { label: 'Investissement', color: 'var(--teal)' } }
 
 export const accountShort = (a?: Account) => {
@@ -296,7 +297,7 @@ function OpRow({ r, data, span, merged, delay, selected, balance, cat, catText, 
   const sale = op.saleId ? data.sales.find((s) => s.id === op.saleId) : undefined
   if (sale?.declared === 'yes') badges.push('Déclarée')
   if (op.tradeId) badges.push('Achat lié')
-  const color = transfer ? '#939CA8' : cat?.color ?? '#E6C36E'
+  const color = transfer ? '#939CA8' : cat?.color ?? UNCATEGORIZED
   const icon = transfer ? <ArrowLeftRight size={15} /> : op.amountCents < 0 ? '−' : '+'
   const cls = [planned && 'planned', selected && 'sel', span > 0 && merged && 'gs', 'in'].filter(Boolean).join(' ')
   return (
@@ -349,7 +350,7 @@ function Donut({ data, stats, prev, hover, setHover, filter, setFilter, animate 
 }) {
   const slices = [...stats.byCategory].filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([id, cents]) => {
     const c = data.settings.categories.find((x) => x.id === id)
-    return { id, cents, name: c?.name ?? 'À catégoriser', color: c?.color ?? '#E6C36E', prev: prev.byCategory.get(id) ?? 0 }
+    return { id, cents, name: c?.name ?? 'À catégoriser', color: c?.color ?? UNCATEGORIZED, prev: prev.byCategory.get(id) ?? 0 }
   })
   const total = stats.expenseCents
   const R = 104, C = 2 * Math.PI * R, GAP = slices.length > 1 ? 3 : 0

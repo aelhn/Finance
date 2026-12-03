@@ -17,6 +17,8 @@ describe('éléments en attente', () => {
     op({ status: 'planned', label: 'Futur', date: '2026-11-30' })
     op({ categoryId: undefined, label: 'Import', date: '2026-11-08' })
     expect(pendingItems(d, '2026-11-20').map((p) => p.kind === 'confirm' ? p.label : p.kind === 'categorize' ? `${p.count} sans catégorie` : p.kind)).toEqual(['Loyer', '1 sans catégorie'])
+    op({ categoryId: undefined, label: 'Vieux', date: '2024-12-31' }) // avant le 1er janvier de l'an dernier : pas relancé
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'confirm' }, { kind: 'categorize', count: 1 }])
   })
 
   it('Urssaf échue non payée, puis la dépense proposée à compléter après le paiement', () => {
@@ -45,28 +47,24 @@ describe('éléments en attente', () => {
     expect(pendingItems(d, '2026-11-20')).toEqual([]) // reste 1,40 € : sous le seuil
   })
 
-  it('versement visé du mois pas encore fait, Tricount à solder', () => {
+  it('versement visé du mois pas encore fait ; un Tricount à solder n’est pas une tâche', () => {
     const { d, op } = world()
     d.accounts.push({ id: 'pea', name: 'PEA', type: 'investment', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false },
       { id: 'tc', name: 'Tricount Maison', type: 'shared', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
     d.assets.push({ id: 'etf', name: 'ETF', kind: 'etf', accountId: 'pea', monthlyTargetCents: 10000 })
     op({ amountCents: -4000, shareAccountId: 'tc', shareCents: 2000 })
-    expect(pendingItems(d, '2026-11-20')).toMatchObject([
-      { kind: 'deposit', label: 'Versement PEA de novembre', amountCents: 10000 },
-      { kind: 'tricount', label: 'Tricount Maison à récupérer', amountCents: 2000 },
-    ])
+    expect(pendingItems(d, '2026-11-20')).toMatchObject([{ kind: 'deposit', label: 'Versement PEA de novembre', amountCents: 10000 }])
     d.operations.push({ id: 'in', date: '2026-11-05', accountId: 'pea', kind: 'transfer', amountCents: 10000, label: 'v', volet: 'invest', status: 'done', source: 'manual', transferId: 'T' })
     d.trades.push({ id: 'b', date: '2026-11-06', assetId: 'etf', side: 'buy', quantity: 1, unitPrice: 99, feesCents: 0 })
-    expect(pendingItems(d, '2026-11-20').map((p) => p.kind)).toEqual(['tricount'])
+    expect(pendingItems(d, '2026-11-20')).toEqual([])
   })
 
-  it('clé de retrait : stable tant que rien ne change, nouvelle si le montant change', () => {
+  it('clé de retrait : stable tant que rien ne change, nouvelle si une opération sans catégorie arrive', () => {
     const { d, op } = world()
-    d.accounts.push({ id: 'tc', name: 'Tricount Maison', type: 'shared', openingBalanceCents: 0, openingDate: '2026-01-01', archived: false })
-    op({ amountCents: -4000, shareAccountId: 'tc', shareCents: 2000 })
+    op({ categoryId: undefined, date: '2026-11-08' })
     const before = pendingItems(d, '2026-11-20').map(pendingKey)
     expect(pendingItems(d, '2026-11-21').map(pendingKey)).toEqual(before)
-    op({ amountCents: -1000, shareAccountId: 'tc', shareCents: 500 })
+    op({ categoryId: undefined, date: '2026-11-09' })
     expect(pendingItems(d, '2026-11-21').map(pendingKey)).not.toEqual(before)
   })
 })

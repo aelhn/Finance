@@ -106,7 +106,7 @@ export function recognize(d: Data, parsed: Parsed, accountOf: Record<string, str
       return { ...p, explain: 'dépense payée par moi introuvable sur mes comptes (± 3 jours)' }
     }
     if (line.hint === 'tricount_reimbursement') {
-      const op = d.operations.find((o) => !used.has(o.id) && accounts.get(o.accountId)?.type === 'checking' && o.amountCents === line.amountCents && near(o.date, line.date))
+      const op = d.operations.find((o) => !used.has(o.id) && accounts.get(o.accountId)?.type === 'checking' && o.amountCents === -line.amountCents && near(o.date, line.date)) // signes opposés : le virement sort de la banque, entre sur le Tricount
       if (op) used.add(op.id)
       return { ...p, kind: 'transfer', counterAccountId: op?.accountId ?? bank?.id, matchId: op?.id, by: 'transfer', status: 'transfer' }
     }
@@ -146,7 +146,7 @@ export function recognize(d: Data, parsed: Parsed, accountOf: Record<string, str
     // 5. Ressemblance avec un libellé déjà catégorisé.
     const cat = similar.get(fold(label))
     if (cat) return { ...p, categoryId: cat, by: 'similar', status: 'new' }
-    if (account === paypal && line.amountCents > 0) return { ...p, categoryId: catName.get('Vente STL'), volet: 'business', explain: 'paiement reçu : vente STL ?' }
+    if (account === paypal && line.amountCents > 0) return { ...p, categoryId: d.settings.categories.find((c) => c.volet === 'business' && c.kind === 'income' && !c.archived)?.id, volet: 'business', explain: 'paiement reçu : vente 3D ?' }
     return p
   })
 
