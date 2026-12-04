@@ -187,10 +187,9 @@ function useWidget(w: W, d: Data, today: string): Body | null {
       }
       case 'todo': return null // rendu à part (navigation au clic)
       case 'budget': {
-        const prev = shiftMonth(month, -1)
-        const rows = budgetSummary(d, prev, 1, 0).rows.filter((r) => r.envelopeCents && r.group !== 'savings').sort((a, b) => b.envelopeCents! - a.envelopeCents!).slice(0, 6)
+        const rows = budgetSummary(d, month, 1, 0).rows.filter((r) => r.envelopeCents && r.group !== 'savings').sort((a, b) => b.envelopeCents! - a.envelopeCents!).slice(0, 6)
         return {
-          title: `Budget de ${lower(prev)}`, page: 'budget',
+          title: `Budget de ${lower(month)}`, page: 'budget',
           content: <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column', justifyContent: 'space-around' }}>
             {rows.map((r) => {
               const over = r.spentCents > r.envelopeCents!
@@ -205,7 +204,7 @@ function useWidget(w: W, d: Data, today: string): Body | null {
                 </div>
               )
             })}
-            {!rows.length && <span style={{ color: 'var(--muted)', fontSize: 14, textAlign: 'center' }}>Aucune enveloppe en {lower(prev)}</span>}
+            {!rows.length && <span style={{ color: 'var(--muted)', fontSize: 14, textAlign: 'center' }}>Aucune enveloppe en {lower(month)}</span>}
           </div>,
         }
       }
